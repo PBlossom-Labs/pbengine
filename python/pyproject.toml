@@ -1,0 +1,16 @@
+[build-system]
+requires = ["uv_build>=0.10,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "pblossom"
+
+[project]
+name = "pblossom-core"
+version = "0.2.0"
+description = "PBlossom 的北京时间历法和三门基础排盘"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]

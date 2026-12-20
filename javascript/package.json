@@ -1,0 +1,22 @@
+{
+  "name": "pblossom-core",
+  "version": "0.2.0",
+  "algorithmVersion": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://pblossom.art/",
+  "main": "./index.cjs",
+  "exports": {
+    ".": {
+      "import": "./index.mjs",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

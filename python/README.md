@@ -7,7 +7,7 @@
 在虚拟环境中从 GitHub 安装。已有源码时，也可以在本目录运行 `python -m pip install .`。
 
 ```sh
-python -m pip install 'pbengine @ git+https://github.com/WJSGZZ/PBEngine.git#subdirectory=python'
+python -m pip install 'pbengine @ git+https://github.com/WJSGZZ/pbengine.git#subdirectory=python'
 ```
 
 ```python

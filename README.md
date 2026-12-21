@@ -34,7 +34,7 @@ console.log(chart.cards[0].name, chart.moving_line, chart.cards[1].name)
 在 Python 3.11 或更高版本的虚拟环境中安装。
 
 ```sh
-python -m pip install 'pbengine @ git+https://github.com/WJSGZZ/pbengine.git#subdirectory=python'
+python -m pip install 'pbengine @ git+https://github.com/PBlossom-Labs/pbengine.git#subdirectory=python'
 ```
 
 ```python

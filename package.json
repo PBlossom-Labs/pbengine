@@ -26,7 +26,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WJSGZZ/pbengine.git"
+    "url": "git+https://github.com/PBlossom-Labs/pbengine.git"
   },
   "description": "Offline Chinese calendar and chart calculations for Meihua, Da Liu Ren and Xiao Liu Ren.",
   "publishConfig": {

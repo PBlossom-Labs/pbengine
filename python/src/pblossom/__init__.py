@@ -1,4 +1,4 @@
-"""PBlossom Core 的历法和排盘。"""
+"""PBEngine 的历法和排盘。"""
 
 import json
 from importlib.resources import files

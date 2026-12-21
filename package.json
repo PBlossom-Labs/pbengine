@@ -1,0 +1,28 @@
+{
+  "name": "pbengine",
+  "version": "0.2.1",
+  "algorithmVersion": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://pblossom.art/",
+  "main": "./javascript/index.cjs",
+  "exports": {
+    ".": {
+      "import": "./javascript/index.mjs",
+      "require": "./javascript/index.cjs",
+      "default": "./javascript/index.cjs"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "javascript/index.cjs",
+    "javascript/index.mjs",
+    "javascript/package.json",
+    "javascript/src"
+  ]
+}

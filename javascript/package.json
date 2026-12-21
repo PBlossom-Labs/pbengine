@@ -1,6 +1,6 @@
 {
-  "name": "pblossom-core",
-  "version": "0.2.0",
+  "name": "pbengine",
+  "version": "0.2.1",
   "algorithmVersion": "0.1.0",
   "private": true,
   "license": "MIT",

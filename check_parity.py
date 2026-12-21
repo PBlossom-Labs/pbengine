@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "python/src"))
-from pblossom import calendar, liuren, meihua, xiaoliuren
+from pbengine import calendar, liuren, meihua, xiaoliuren
 
 cases = [
     ("2026-10-25T14:30:00+08:00", [1, 2, 3]),
@@ -18,7 +18,7 @@ cases = [
     ("2026-02-04T04:02:00+08:00", [8, 5, 1]),
 ]
 script = """
-const c = require('./javascript')
+const c = require('.')
 const cases = JSON.parse(require('node:fs').readFileSync(0, 'utf8'))
 console.log(JSON.stringify(cases.map(([t,n]) => {
   const m = c.meihua.cast(n,t)

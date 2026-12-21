@@ -1,4 +1,4 @@
-# PBlossom Core
+# PBEngine
 
 用 JavaScript 或 Python 在本地查历法、排盘。两种实现都按北京时间（UTC+8）计算，运行时无需联网或 API 密钥。
 
@@ -13,24 +13,32 @@
 
 ## 快速开始
 
-在仓库根目录选用以下任一示例。两段代码使用相同的时间和报数，都输出 `天泽履 3 乾为天`，表示天泽履第三爻动，变为乾为天。
+安装时需要 Git。两段代码使用相同的时间和报数，都输出 `天泽履 3 乾为天`，表示天泽履第三爻动，变为乾为天。
 
 ### JavaScript
 
-使用 Node.js 18 或更高版本，可直接加载仓库中的模块。
+使用 Node.js 18 或更高版本。
+
+```sh
+npm install git+https://github.com/WJSGZZ/PBEngine.git
+```
 
 ```js
-const { meihua } = require('./javascript')
+const { meihua } = require('pbengine')
 const chart = meihua.cast([1, 2, 3], '2026-10-25T14:30:00+08:00')
 console.log(chart.cards[0].name, chart.moving_line, chart.cards[1].name)
 ```
 
 ### Python
 
-在 Python 3.11 或更高版本的虚拟环境中运行 `python -m pip install ./python`。
+在 Python 3.11 或更高版本的虚拟环境中安装。
+
+```sh
+python -m pip install 'pbengine @ git+https://github.com/WJSGZZ/PBEngine.git#subdirectory=python'
+```
 
 ```python
-from pblossom import meihua
+from pbengine import meihua
 
 chart = meihua.cast([1, 2, 3], "2026-10-25T14:30:00+08:00")
 print(chart["cards"][0]["name"], chart["moving_line"], chart["cards"][1]["name"])
@@ -38,7 +46,9 @@ print(chart["cards"][0]["name"], chart["moving_line"], chart["cards"][1]["name"]
 
 ## 版本兼容性
 
-从 0.2.0 起，Core 只提供历法和基础排盘。若项目依赖评分、断语或应期字段，请继续使用 0.1.0 安装包。基础排盘的算法版本仍为 0.1.0。
+0.2.1 起，两种语言的包名和导入名都为 `pbengine`。Python 仍支持 `from pblossom import meihua`。旧包 `pblossom-core` 与新版共用模块路径，请分开使用虚拟环境。
+
+从 0.2.0 起，PBEngine 只提供历法和基础排盘。若项目依赖评分、断语或应期字段，请继续使用 0.1.0 安装包。基础排盘的算法版本仍为 0.1.0。
 
 ## 核对两种实现
 

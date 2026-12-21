@@ -1,13 +1,17 @@
-# PBlossom Core · Python
+# PBEngine · Python
 
 在本地查历法、排梅花易数、大六壬和小六壬。需要 Python 3.11 或更高版本，运行时只依赖标准库。
 
 ## 快速开始
 
-在本目录运行 `uv run python`，将以下代码粘贴到交互环境中。也可以在虚拟环境中运行 `python -m pip install .`。安装包名为 `pblossom-core`，导入名为 `pblossom`。如需同时使用旧版，请分开创建虚拟环境。
+在虚拟环境中从 GitHub 安装。已有源码时，也可以在本目录运行 `python -m pip install .`。
+
+```sh
+python -m pip install 'pbengine @ git+https://github.com/WJSGZZ/PBEngine.git#subdirectory=python'
+```
 
 ```python
-from pblossom import calendar, liuren, meihua, xiaoliuren
+from pbengine import calendar, liuren, meihua, xiaoliuren
 
 at = "2026-10-25T14:30:00+08:00"
 print(calendar.get_calendar_info(at)["lunar"])  # 九月十六

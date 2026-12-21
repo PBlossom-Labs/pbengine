@@ -1,8 +1,7 @@
 {
-  "name": "pbengine",
-  "version": "0.2.1",
+  "name": "@pblossom/engine",
+  "version": "0.2.2",
   "algorithmVersion": "0.1.0",
-  "private": true,
   "license": "MIT",
   "homepage": "https://pblossom.art/",
   "main": "./javascript/index.cjs",
@@ -24,5 +23,13 @@
     "javascript/index.mjs",
     "javascript/package.json",
     "javascript/src"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WJSGZZ/pbengine.git"
+  },
+  "description": "Offline Chinese calendar and chart calculations for Meihua, Da Liu Ren and Xiao Liu Ren.",
+  "publishConfig": {
+    "access": "public"
+  }
 }

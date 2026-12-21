@@ -20,11 +20,11 @@
 使用 Node.js 18 或更高版本。
 
 ```sh
-npm install git+https://github.com/WJSGZZ/pbengine.git
+npm install @pblossom/engine
 ```
 
 ```js
-const { meihua } = require('pbengine')
+const { meihua } = require('@pblossom/engine')
 const chart = meihua.cast([1, 2, 3], '2026-10-25T14:30:00+08:00')
 console.log(chart.cards[0].name, chart.moving_line, chart.cards[1].name)
 ```
@@ -46,7 +46,7 @@ print(chart["cards"][0]["name"], chart["moving_line"], chart["cards"][1]["name"]
 
 ## 版本兼容性
 
-0.2.1 起，两种语言的包名和导入名都为 `pbengine`。Python 仍支持 `from pblossom import meihua`。旧包 `pblossom-core` 与新版共用模块路径，请分开使用虚拟环境。
+JavaScript 从 0.2.2 起使用 `@pblossom/engine`，只提供历法和基础排盘。旧版 `pblossom-core` 的评分和断语接口未迁移。Python 的包名和导入名为 `pbengine`。Python 仍支持 `from pblossom import meihua`。旧包 `pblossom-core` 与新版共用模块路径，请分开使用虚拟环境。
 
 从 0.2.0 起，PBEngine 只提供历法和基础排盘。若项目依赖评分、断语或应期字段，请继续使用 0.1.0 安装包。基础排盘的算法版本仍为 0.1.0。
 

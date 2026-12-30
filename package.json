@@ -43,6 +43,8 @@
     "viewer": "node examples/build-viewer.cjs"
   },
   "files": [
+    "README.en.md",
+    "python/README.md",
     "STANDARD.md",
     "javascript/index.cjs",
     "javascript/index.mjs",

@@ -1,122 +1,142 @@
 # PBEngine
 
-用 JavaScript、TypeScript 或 Python 在本地查历法、排七种中国传统盘。一次计算可以得到**交互网页、中文排盘报告和给 AI 的 JSON 数据**。运行时不需要联网、安装第三方库或提供密钥。
+[English](README.en.md) · [直接试排](#直接试排) · [代码示例](#在代码里用) · [排法](#历法与七种排法)
 
-[直接试排](#直接试排) · [在代码里用](#在代码里用) · [给 AI 的字段](docs/output.md) · [Python](python/) · [MIT 许可证](LICENSE)
+PBEngine 是一个离线的中国传统历法与术数计算库。支持紫微斗数、奇门遁甲等七种排法，运行时无需第三方依赖或 API 密钥。
+
+一次排盘，得到**交互网页、中文报告和结构化数据**。比如在紫微盘上点选命宫，就能把相关四宫的数据单独交给 AI，无需上传整张截图。
+
+> 本页对应 **0.3 开发版源码**。旧版安装包只含梅花、大六壬和小六壬。以下示例请使用本版源码。
 
 ## 直接试排
 
-本页对应仓库的 **0.3 开发版**。旧版安装包只包含梅花、大六壬和小六壬。使用这里的七种排法，请从本版源码开始。
-
-在仓库根目录用 Node.js 18 或更高版本运行一次。
+在仓库根目录用 Node.js 18 或更高版本运行以下命令。它会生成或覆盖 `dist/PBEngine.html`。
 
 ```sh
 npm run viewer
 ```
 
-打开生成的 `dist/PBEngine.html`。文件可以单独复制到另一台电脑，双击后在浏览器里离线使用。选择方法和时间，点选紫微或奇门的宫位看详情。窄屏先看简盘，点「放大」查看细项。点「保存网页」后，重开文件仍可选宫。切到「文字」或「AI 数据」可以复制或下载。
+双击打开这个文件，先看默认的紫微盘。出生时间是北京时间 2000 年 8 月 16 日 04:00，女。点选上排的**命宫**，可以看到主星紫微，以及与命宫相关的迁移、官禄和财帛三宫。
 
-| 方法 | 需要提供 | 可以查看 |
-| --- | --- | --- |
-| [紫微斗数](docs/ziwei.md) | 出生时刻、性别 | 本命十二宫、命身宫、五行局、66 颗星、生年四化、庙旺和大小限 |
-| [奇门遁甲](docs/qimen.md) | 排盘时刻 | 时家转盘拆补法的阴阳遁、元局、值符值使、九宫星门神、空亡和驿马 |
-| [八字](docs/bazi.md) | 出生时刻，性别可选 | 四柱、十神、藏干、纳音、十二长生、旬空。给出性别时另排起运和十步大运 |
-| [六爻纳甲](docs/liuyao.md) | 初爻至上爻的六个爻值、时刻 | 本变卦、八宫、世应、纳甲、六亲、六神、动爻与伏神 |
-| 梅花 | 三个正整数、时刻 | 本卦、变卦、互卦、动爻、体用与五行关系 |
-| 大六壬 | 排盘时刻 | 天地盘、四课、三传和天将。代码入口还支持经度校时和手选月将、占时、昼夜贵人 |
-| 小六壬 | 排盘时刻，可另给三数 | 依农历月日时或报数起课的三步与落宫 |
+<p align="center">
+  <a href="docs/ziwei.png"><img src="docs/ziwei.png" width="560" alt="紫微斗数本命盘。命宫在午，主星为紫微。下排迁移宫标为对宫，官禄和财帛标为三合。"></a>
+</p>
 
-### 紫微本命盘
+手机上点「放大」看细项。选「保存网页」可以把这张盘带走，离线打开仍可选宫。「文字」和「AI 数据」分别提供中文报告和可复制的 JSON。
 
-试排页默认是 2000 年 8 月 16 日寅时，女。点命宫，可同时看到对宫迁移、三合官禄和财帛。展开「紫微星为什么在午宫？」看推算步骤。可以单独复制这四宫，也可以读[完整十二宫数据](docs/ziwei.json)。
-
-### 时家奇门盘
-
-切到奇门。2026 年 1 月 1 日午时为阳遁四局。值符天禽随天芮落在艮八宫。点选艮宫或查看[同盘的 AI 数据](docs/qimen.json)，可以分清哪颗星原在中五宫。
+换到奇门遁甲，用北京时间 2026 年 1 月 1 日 12:00 试排。点艮八宫，可以看到值符天禽随天芮落在这里。[查看奇门九宫数据](docs/qimen.json)
 
 ## 在代码里用
 
-下面的示例用同一个北京时间。命宫在午，命宫主星为紫微。`chart` 是完整结果，`output` 从这张盘直接生成各类输出。
+[JavaScript](#javascript) · [TypeScript](#typescript) · [Python](#python)
+
+用上图的出生时间试一次。三段示例都会打印 **`午 紫微 迁移`**，依次是命宫地支、主星和对宫名称。
 
 ### JavaScript
 
-在本仓库可直接使用包名。其他项目可以用 `npm install /path/to/pbengine` 安装本地目录。支持 CommonJS 和 ESM。
+在仓库根目录将示例保存为 `demo.cjs`，运行 `node demo.cjs`。在其他项目中，先用 `npm install /path/to/pbengine` 安装本地源码，把路径换成实际目录。支持 CommonJS 和 ESM。
 
 ```js
 const { ziwei, output } = require('@pblossom/engine')
-const chart = ziwei.cast('2000-08-16T04:00:00+08:00', { gender: 'female' })
-console.log(chart.lifePalace, chart.palaces.find(p => p.name === '命宫').majorStars)
-console.log(output.text(chart))
-const page = require('@pblossom/engine/page').html(chart)
-require('node:fs').writeFileSync('ziwei.html', page)
+const web = require('@pblossom/engine/web')
+
+const birth = '2000-08-16T04:00:00+08:00'
+const chart = ziwei.cast(birth, {
+  gender: 'female'
+})
 const data = output.forAI(chart)
+const part = web.focus(data, data.lifePalace)
+
+console.log(
+  data.lifePalace,
+  part.target.majorStars.join(' '),
+  part.opposite.name
+)
 ```
 
 ### TypeScript
 
-从 0.3.0-dev.4 开始，类型声明随 JavaScript 包提供，无需另装类型包。用上面的本地安装方式，Node 项目选 `NodeNext`，前端打包项目可用 `bundler` 解析模块。建议开启 `strict`。
+和 JavaScript 共用一个包。从 `0.3.0-dev.4` 起自带类型声明。在 TypeScript 项目中使用 `.mts` 文件，Node 项目选 `NodeNext`，前端打包项目可用 `bundler` 解析模块。建议开启 `strict`。
 
 ```ts
 import { ziwei, output } from '@pblossom/engine'
 import web from '@pblossom/engine/web'
 
-const chart = ziwei.cast('2000-08-16T04:00:00+08:00', { gender: 'female' })
+const birth = '2000-08-16T04:00:00+08:00'
+const chart = ziwei.cast(birth, {
+  gender: 'female'
+})
 const data = output.forAI(chart)
-const home = web.focus(data, data.lifePalace)
-console.log(home.target.majorStars, home.opposite.name)
+const part = web.focus(data, data.lifePalace)
+
+console.log(
+  data.lifePalace,
+  part.target.majorStars.join(' '),
+  part.opposite.name
+)
 ```
 
-输入 `web.focus(data,` 时，紫微提示地支，奇门提示 1 至 9 的宫数。处理多种盘时，用 `Chart` 表示原盘、`ChartData` 表示 AI 数据，先看 `data.method` 再取该门的字段。CommonJS 项目可用 `import engine = require('@pblossom/engine')`。
-
-大六壬用 `{ sheHai: 'tanyuan' }`。直接传入 Python 的 `she_hai` 会在类型检查时报错。类型提示不能核验运行时收到的任意 JSON，也不能替你判断日期和报数是否合法。纯 JavaScript 的旧行为保持不变。
+`web.focus` 的第二个参数随盘变化，紫微用地支，奇门用 1 至 9 的宫数。处理多种盘时，用 `Chart` 表示原盘、`ChartData` 表示导出数据，先看 `data.method` 再读对应字段。类型检查无法验证外部 JSON 或日期是否合法。
 
 ### Python
 
-使用 Python 3.11 或更高版本。在虚拟环境中从仓库根目录运行 `uv pip install ./python`。
+使用 Python 3.11 或更高版本。在已激活的虚拟环境里，从仓库根目录运行 `uv pip install ./python`。只用 Python 时无需安装 Node.js。
 
 ```python
-from pathlib import Path
 from pbengine import ziwei, output
 
-chart = ziwei.cast("2000-08-16T04:00:00+08:00", gender="female")
-print(chart["lifePalace"], next(p["majorStars"] for p in chart["palaces"] if p["name"] == "命宫"))
-print(output.text(chart))
-Path("ziwei.html").write_text(output.html(chart), encoding="utf-8")
+birth = "2000-08-16T04:00:00+08:00"
+chart = ziwei.cast(birth, gender="female")
 data = output.for_ai(chart)
+part = output.focus(chart, data["lifePalace"])
+
+print(
+    data["lifePalace"],
+    *part["target"]["majorStars"],
+    part["opposite"]["name"],
+)
 ```
 
-两种语言保存的网页都能离线选宫，无需安装前端框架。已有网页可直接[嵌入盘面](docs/output.md#嵌入自己的网页)，使用同一份 JSON。
+### 从同一张盘取数据
 
-### 其他入口
+- **读报告**　两端都用 `output.text(chart)`。
+- **生成离线网页**　JavaScript 用 `require('@pblossom/engine/page').html(chart)`，Python 用 `output.html(chart)`。将返回的字符串保存为 UTF-8 编码的 HTML 文件，或[嵌入自己的网页](docs/output.md#嵌入自己的网页)。
+- **给程序或 AI**　`data` 是[完整十二宫数据](docs/ziwei.json)，`part` 只含所选宫位的相关信息。追问田宅宫时，从原盘重新取对应的四宫。[查看追问示例](docs/output.md#追问换了宫沿用原盘)
 
-两种语言共用模块和方法名。参数不同的地方列在表里。`at` 是带时区的时刻，例如 `2026-10-25T14:30:00+08:00`。
+导出在本地完成。完整 JSON 格式为 `pbengine.chart.v1`，不含问题原文和经度，仍可能包含出生时间和性别。局部数据 `pbengine.focus.v1` 省去了准确时刻和性别，干支等字段仍可能透露个人信息。分享文字或网页前也请检查备注和参数。
 
-| 方法 | JavaScript | Python |
-| --- | --- | --- |
-| 历法 | `calendar.at(at)` | `calendar.at(at)` |
-| 奇门 | `qimen.cast(at)` | `qimen.cast(at)` |
-| 八字 | `bazi.cast(at, { gender: 'male' })` | `bazi.cast(at, gender="male")` |
-| 六爻 | `liuyao.cast([9, 7, 9, 6, 7, 6], at)` | `liuyao.cast([9, 7, 9, 6, 7, 6], at)` |
-| 梅花 | `meihua.cast([1, 2, 3], at)` | `meihua.cast([1, 2, 3], at)` |
-| 大六壬 | `liuren.cast(at, { longitude: 120.86 })` | `liuren.cast(at, longitude=120.86)` |
-| 小六壬 | `xiaoliuren.cast(at, { numbers: [1, 2, 3] })` | `xiaoliuren.cast(at, numbers=[1, 2, 3])` |
+## 历法与七种排法
+
+`calendar.at(at)` 可单独查历法。下表列出各模块在时刻之外还需要什么。带链接的方法另有取法说明。
+
+| 方法 | 输入与结果 |
+| --- | --- |
+| [紫微斗数](docs/ziwei.md) | 出生时刻和性别。排命身宫、五行局、十二宫、66 颗星、生年四化、庙旺和大小限。 |
+| [奇门遁甲](docs/qimen.md) | 时家转盘拆补法。查阴阳遁、元局、值符值使、九宫星门神、空亡和驿马。 |
+| [八字](docs/bazi.md) | 排四柱、十神、藏干、纳音、十二长生和旬空。给出性别时另排起运和十步大运。 |
+| [六爻纳甲](docs/liuyao.md) | 自下而上给六个爻值，每个取 6、7、8 或 9。查本变卦、八宫、世应、纳甲、六亲、六神、动爻与伏神。 |
+| 梅花 | 给三个正整数。查本卦、变卦、互卦、动爻、体用与五行关系。 |
+| 大六壬 | 查天地盘、四课、三传和天将。代码支持经度校时，或手选月将、占时与昼夜贵人。 |
+| 小六壬 | 依农历月日时或三个正整数起课，查看三步与落宫。 |
+
+[各模块调用示例](docs/calls.md) · [字段说明](docs/output.md#先读哪几个字段) · [Python 包说明](python/README.md)
 
 ## 复算前看这里
 
-- **时区和范围。** 所有 `cast` 和 `calendar.at` 接受带时区的 ISO 8601 字符串、Unix 毫秒或对应语言的日期对象。Python `datetime` 须带时区。换算到 UTC+8 后，支持 1900-01-01 00:00 至 2100-12-31 23:00 之前。大六壬使用经度时限 1900-01-02 至 2100-12-29。时间精度到秒，节令按内置表取到分。
-- **换日和换年。** 民用农历日期在零点变更。日柱、紫微和小六壬的起盘日按 23 点换日。紫微以农历年定生年，四柱以立春定年。接近交节时，取整方式可能影响结果。例如 PB 表中 2026 年夏至为 16:24，[香港天文台六月月历](https://www.hko.gov.hk/tc/gts/astron2026/files/2026cal06.pdf)列 16:25。
-- **取数。** 梅花与小六壬报数须为三个正整数，每个不超过 `9007199254740991`。六爻依次给出六个 6、7、8、9，最先所得的一爻在图的最下方。
-- **边界。** 大六壬的涉害取法默认沿用 PB，也可[按《大六壬探原》复算](docs/output.md#复算时的差异)。盘面只描述给定条件下的结果，不给出评分、应期或吉凶断语。AI 导出不包含问题原文和经度，仍可能带有出生时间与性别。
-- **版本。** `pbengine.chart.v1` 是 AI 数据格式。四个新增模块的排法版本从 `1.0.0` 起，大六壬数据为 `0.1.1`，梅花和小六壬仍为 `0.1.0`。JavaScript 包名为 `@pblossom/engine`。Python 保留 `from pblossom import meihua`，与旧 `pblossom-core` 使用不同虚拟环境以免模块重名。
+- **时间范围**　`cast` 和 `calendar.at` 接受带时区的 ISO 8601 字符串、Unix 毫秒、JavaScript `Date` 或带时区的 Python `datetime`。换算到 UTC+8 后，从 1900-01-01 00:00 起，到 2100-12-31 23:00 之前。大六壬经度校时限 1900-01-02 至 2100-12-29。
+- **换日与换年**　民用农历在零点换日，日柱、紫微和小六壬在 23 点换日。紫微按农历年，四柱以立春换年。输入精确到秒，节令表精确到分。交节附近请核对[时间和取法差异](docs/output.md#复算时的差异)。
+- **取数与规则**　梅花和小六壬报数每个数不超过 `9007199254740991`。大六壬涉害默认用 PB 取法，另可按《大六壬探原》复算。排盘结果只描述给定条件下的计算，不提供评分、应期或吉凶断语。
+- **版本**　软件版本、排法版本和数据格式各自独立。复算请保留原始输入、版本与完整结果。Python 兼容 `from pblossom import meihua`，请与旧 `pblossom-core` 分开安装到不同虚拟环境。
 
 ## 验证
 
-维护者请先看[开发与验收规范](STANDARD.md)。在源码仓库根目录用 Node.js、npm、Python 与 uv 运行。跨语言检查比较七门的文字盘、网页中的数据和 AI 数据，以及除梅花外六门的完整字段。梅花原接口保留各自的展示字段。分门测试与[固定例盘](fixtures/)另外核对规则。
+在源码根目录准备好 Node.js、npm、Python 和 uv 后运行。打包检查使用本机缓存的 Python 构建依赖。
 
 ```sh
 npm ci --ignore-scripts
-npm run check
 npm run check -- --packages
 ```
 
-第二条包含第一条，并在临时目录离线构建和安装两个包后复测，需要已有的 Python 构建缓存。修改网页与导出时还需另备 `playwright-core` 和浏览器，仅开发时使用。先生成离线页，再运行 `node examples/check-viewer.cjs chromium` 和 `node examples/check-viewer.cjs webkit`。可用 `PB_BROWSER_PATH` 指定已有的浏览器可执行文件。
+检查涵盖源码与实际安装包，对照七门的文字、网页内嵌数据和 AI 数据。除梅花保留两端历史展示差异外，还比较另外六门的原盘字段。跨语言一致性不能代替独立的排法校核。
+
+[固定例盘](fixtures/) · [开发与验收规范](STANDARD.md) · [MIT 许可证](LICENSE)

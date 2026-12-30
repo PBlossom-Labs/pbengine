@@ -30,9 +30,36 @@ const current = panel.focus()
 - `mount` 支持七门。紫微和奇门可以点宫或按方向键移动。默认选命宫或值符所在宫。可传 `selected` 指定初始宫位，紫微用地支如 `'午'`，奇门用数字如 `8`。另传 `details` 容器可把详情放在旁边。其他五门直接展示全盘，`panel.focus()` 返回 `null`。
 - `web.focus(data, key)` 不需要浏览器。紫微返回本宫、对宫、三合两宫与相关四化，奇门返回选中的一宫和局、旬首、值符、值使等依据。结果为 `pbengine.focus.v1`，可直接交给局部问答，不可用于重建全盘。省略了准确时刻和性别，干支和大限等仍可能透露个人信息。
 
+## 追问换了宫，沿用原盘
+
+例如北京时间 1984 年 10 月 24 日 18 点的女命。第一次问命宫，只传命宫相关的四宫。这四宫没有田宅宫，无法据此判断田宅宫有没有主星。追问时从同一份原盘查出田宅所在的地支，再取它的四宫。
+
+```python
+from pbengine import ziwei, output
+
+chart = ziwei.cast("1984-10-24T18:00:00+08:00", gender="female")
+first = output.focus(chart, chart["lifePalace"])
+home = next(p["branch"] for p in chart["palaces"] if p["name"] == "田宅")
+follow_up = output.focus(chart, home)
+print(follow_up["target"]["majorStars"])  # ['武曲', '破军']
+```
+
+```js
+const { ziwei, output } = require('@pblossom/engine')
+const web = require('@pblossom/engine/web')
+const data = output.forAI(ziwei.cast('1984-10-24T18:00:00+08:00', { gender: 'female' }))
+const first = web.focus(data, data.lifePalace)
+const home = data.palaces.find(p => p.name === '田宅').branch
+const followUp = web.focus(data, home)
+console.log(followUp.target.majorStars) // ['武曲', '破军']
+```
+
+两端均返回 `pbengine.focus.v1`。紫微按地支选，奇门按宫数选。模型先读 `scope`，只引用给出的字段。未包含的宫位不能当成空宫，`majorStars: []` 才表示该宫无主星。涉及全盘分布时一次给完整数据。两次取数都在本地完成，调用方自行决定是否把结果交给模型。
+
 ## 复算时的差异
 
 - 大六壬默认 `sheHai: 'pb'`，Python 用 `she_hai="pb"`。涉害时不计起点，只数上神受克。选 `tanyuan` 则计起点，按上下贼克方向分别计数。北京时间 2024 年 1 月 13 日 12:00，分别得寅酉辰和子未寅。新版先按上神去重再判课体，旧盘缺少取法字段时按 PB 读取。对照[《大六壬探原》原表](https://upload.wikimedia.org/wikipedia/commons/7/73/NLC416-12jh005312-44906_大六壬探原.pdf#page=60)时，探原取法有两处中传或末传与所见版本不同。保留按盘顺推的结果，未强行改表。
+- 北京时间 2026 年 2 月 10 日中午，紫微按农历正月初一换年，仍是乙巳。八字按立春换年，已是丙午。先核对两份数据的 `rules.year`，再比较 `yearPillar` 和 `pillars.year`。
 - 奇门若旬首在中五，值使从五起数，落五才寄二。比较不同工具时先对照[值使的起算位置](qimen.md)。
 - `warning` 是可选字段。八字在换月当分钟、奇门在换气当分钟会提示历表精度。按 23 点换日，2057 年 9 月 27 日 23:00 到 10 月 27 日 23:00 前的紫微和小六壬会提示农历分歧。PB 取 9 月 29 日为九月初一，[香港天文台年表](https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2057.pdf)取 9 月 28 日。天文台把这次新月列入[可能有一天差异的日期](https://www.hko.gov.hk/tc/gts/time/conversion.htm)。
 
@@ -74,7 +101,7 @@ print(data["zhiFu"]["name"], p["name"], p["number"], p["star"], p["starGuest"])
 payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 ```
 
-只问这一宫时，调用方可以只给模型 `method`、`rules`、`zhiFu` 和这一宫。要看全局时再带上其他宫。可配合这样的提问。
+只问艮八宫时，用 `output.focus(chart, 8)` 或 `web.focus(data, 8)`。如果追问值使如何落宫，依次看 `xunPalace`、`doorDirection`、`doorSteps`、`zhiShi.rawPalace` 和 `zhiShi.palace`。可配合这样的提问。
 
 > 请按给定盘面说明值符星落在哪里，列出你依据的字段。区分主星和寄星，缺少的信息请直接指出。不要重新排盘。
 

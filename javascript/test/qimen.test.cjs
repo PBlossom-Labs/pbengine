@@ -60,6 +60,9 @@ test('全年逐时辰覆盖二十四节气三元和阴阳十八局的全部六�
     const id = c.dun + c.ju + c.pillars.hour
     if (boards.has(id)) continue
     boards.add(id)
+    assert.equal(c.doorDirection, c.dun === '阳遁' ? '顺行' : '逆行', id)
+    const delta = c.doorDirection === '顺行' ? c.doorSteps : -c.doorSteps
+    assert.equal((c.xunPalace - 1 + delta + 9) % 9 + 1, c.zhiShi.rawPalace, id)
     const ps = c.palaces
     assert.equal(c.hiddenStem + c.voidBranches.join(''), xun[c.xunShou], id)
     const values = (...keys) => ps.flatMap(p => keys.map(key => p[key])).filter(Boolean).sort()

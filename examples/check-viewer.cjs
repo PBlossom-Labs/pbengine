@@ -122,6 +122,7 @@ async function run() {
     await page.click('.pbe-pick[data-pos="0-0"]')
     await page.keyboard.press('ArrowRight')
     assert.match(await page.textContent('#details h2'), /命宫/)
+    assert.match(await page.textContent('#details'), /换年\s*农历正月初一/)
     await page.click('.pbe-explain summary')
     assert.match(await page.innerText('.pbe-explain'), /紫微落午宫/)
     assert.equal(await page.locator('[data-relation=对宫] .pbe-relation').evaluate(el =>
@@ -140,6 +141,7 @@ async function run() {
     assert.match(await page.innerText('.pbe-explain'), /从五宫起，顺行 8 步，落四宫/)
     await page.tap('#part')
     const qm = JSON.parse(await page.evaluate(() => window.copied))
+    assert.equal(qm.doorDirection, '顺行')
     assert.equal(qm.target.number, 8)
     assert.equal(qm.target.starGuest, '天禽')
     assert.ok(!('time' in qm))
@@ -180,6 +182,7 @@ async function run() {
     await view('ai').tap()
     assert.equal((await json()).by, 'num')
     await method('bazi').tap()
+    assert.match(await page.textContent('#details'), /换年\s*立春/)
     await page.tap('#noLuck')
     await view('ai').tap()
     assert.equal((await json()).luck, null)

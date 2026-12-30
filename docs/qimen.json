@@ -30,6 +30,7 @@
   "hiddenStem": "己",
   "xunPalace": 5,
   "doorSteps": 8,
+  "doorDirection": "顺行",
   "voidBranches": [
     "申",
     "酉"

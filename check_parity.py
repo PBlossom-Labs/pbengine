@@ -38,6 +38,7 @@ CASES = [
 
 SCRIPT = """
 const e = require('.')
+const web = require('@pblossom/engine/web')
 const { html } = require('@pblossom/engine/page')
 const cases = JSON.parse(require('node:fs').readFileSync(0, 'utf8'))
 for (const { at, numbers, gender, lines, longitude } of cases) {
@@ -57,6 +58,9 @@ for (const { at, numbers, gender, lines, longitude } of cases) {
   const result = { calendar: e.calendar.at(at), ganzhiText: charts.meihua.ganzhiText }
   for (const [name, chart] of Object.entries(charts)) {
     result[name] = { ai: e.output.forAI(chart), text: e.output.text(chart), web: JSON.parse(html(chart).split('id="chart">')[1].split('</script>')[0]) }
+    if (name === 'ziwei' || name === 'qimen') {
+      result[name].focus = chart.palaces.map(p => web.focus(result[name].ai, p.branch ?? p.number))
+    }
     // Meihua keeps different legacy presentation fields on the two platforms.
     if (name !== 'meihua') result[name].raw = chart
   }
@@ -111,12 +115,15 @@ def main():
         for name, chart in charts.items():
             web = json.loads(re.search(r'id="chart">(.+?)</script>', output.html(chart), re.S).group(1))
             data = {"ai": output.for_ai(chart), "text": output.text(chart), "web": web}
+            if name in ("ziwei", "qimen"):
+                label = "branch" if name == "ziwei" else "number"
+                data["focus"] = [output.focus(chart, p[label]) for p in chart["palaces"]]
             if name != "meihua":
                 data["raw"] = chart
             py[name] = data
             total += 1
         compare(py, json.loads(record), str(at))
-    print(f"{len(cases)} instants, {total} charts passed: calendar, raw fields, AI, text and interactive page data")
+    print(f"{len(cases)} instants, {total} charts passed: calendar, raw fields, AI, palace focus, text and interactive page data")
 
 
 if __name__ == "__main__":

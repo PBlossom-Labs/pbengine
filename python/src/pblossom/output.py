@@ -4,6 +4,7 @@ from importlib.resources import files
 import json
 
 from . import ALGORITHM_VERSION
+from .calendar import ZHI
 
 _PILLARS = "year month day hour"
 _COMMON = "zone year month day"
@@ -74,10 +75,12 @@ def _shape(c):
             "palaces": [_ziwei_palace(p) for p in c["palaces"]],
         }
     if method == "qimen":
+        if "doorDirection" not in c:  # Earlier chart.v1
+            c = {**c, "doorDirection": {"阳遁": "顺行", "阴遁": "逆行"}[c["dun"]]}
         return {
             **base, "rules": _pick(c["rules"], _COMMON + " school ju center void horse"),
             "pillars": _pick(c["pillars"], _PILLARS),
-            **_pick(c, "solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace doorSteps voidBranches horse"),
+            **_pick(c, "solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace doorSteps doorDirection voidBranches horse"),
             "zhiFu": _pick(c["zhiFu"], "name rawPalace palace"), "zhiShi": _pick(c["zhiShi"], "name rawPalace palace"),
             "pillarVoids": _pick(c["pillarVoids"], _PILLARS),
             "palaces": [_pick(p, "number name direction element branches earthStem earthGuest heavenOrigin heavenStem "
@@ -172,6 +175,40 @@ def for_ai(chart: dict) -> dict:
         data["rules"]["count"] = ("第一数从大安起一，后两数各从上一步的落宫起一" if data["by"] == "num" else
                                   "大安起正月，闰月按本月，月上起初一，日上起子时")
     return data
+
+
+def focus(chart: dict, key: str | int) -> dict:
+    """从原盘按地支取紫微三方四正，或按宫数取奇门单宫。与网页选宫输出一致。"""
+    if not isinstance(chart, dict) or chart.get("method") not in ("ziwei", "qimen") or chart.get("scope"):
+        raise ValueError("请传入紫微或奇门完整排盘结果")
+    ziwei = chart["method"] == "ziwei"
+    if ziwei:
+        if not isinstance(key, str) or len(key) != 1 or key not in ZHI:
+            raise ValueError("紫微请指定地支")
+    elif type(key) is not int or not 1 <= key <= 9:
+        raise ValueError("奇门请指定一到九的宫数")
+
+    data = for_ai(chart)
+    label, expected = ("branch", ZHI) if ziwei else ("number", range(1, 10))
+    by_key = {p[label]: p for p in data["palaces"]}
+    if len(data["palaces"]) != len(expected) or set(by_key) != set(expected):
+        raise ValueError("宫位缺失或重复")
+    result = {"schema": "pbengine.focus.v1", **_pick(data, "method version"), "rules": data["rules"]}
+    if "warning" in data:
+        result["warning"] = data["warning"]
+    if ziwei:
+        start = ZHI.index(key)
+        opposite, left, right = (ZHI[(start + i) % 12] for i in (6, 4, 8))
+        selected = {key, opposite, left, right}
+        result.update(scope="三方四正", yearPillar=data["yearPillar"], bureau=data["bureau"],
+                      direction=data["direction"], target=by_key[key], opposite=by_key[opposite],
+                      trine=[by_key[left], by_key[right]],
+                      transformations=[t for t in data["transformations"] if t["branch"] in selected])
+    else:
+        result.update(scope="单宫", pillars=data["pillars"],
+                      **_pick(data, "solarTerm dun ju yuan xunShou hiddenStem xunPalace doorSteps doorDirection"),
+                      zhiFu=data["zhiFu"], zhiShi=data["zhiShi"], target=by_key[key])
+    return result
 
 
 def text(chart: dict) -> str:

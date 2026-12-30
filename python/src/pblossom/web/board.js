@@ -13,6 +13,8 @@
   const keys = ['year', 'month', 'day', 'hour']
   const join = (...items) => items.filter(Boolean).join(' · ')
   const clock = time => time.slice(0, 16).replace('T', ' ')
+  // Older chart.v1 exports gave the dun but omitted the direction.
+  const doorDirection = c => c.doorDirection ?? ({ 阳遁: '顺行', 阴遁: '逆行' })[c.dun]
   const qname = p => p.name + numbers[p.number] + '宫'
   const copy = value => JSON.parse(JSON.stringify(value))
 
@@ -41,7 +43,8 @@
     }
     if (c.method === 'qimen' && Number.isInteger(key) && key >= 1 && key <= 9) {
       return copy({ ...base, scope: '单宫', pillars: c.pillars, solarTerm: c.solarTerm,
-        dun: c.dun, ju: c.ju, yuan: c.yuan, xunShou: c.xunShou, hiddenStem: c.hiddenStem, xunPalace: c.xunPalace, doorSteps: c.doorSteps,
+        dun: c.dun, ju: c.ju, yuan: c.yuan, xunShou: c.xunShou, hiddenStem: c.hiddenStem, xunPalace: c.xunPalace,
+        doorSteps: c.doorSteps, doorDirection: doorDirection(c),
         zhiFu: c.zhiFu, zhiShi: c.zhiShi, target: c.palaces.find(p => p.number === key) })
     }
     throw new RangeError('紫微请指定地支，奇门请指定一到九的宫数')
@@ -135,6 +138,7 @@
           row('博士', p.doctor)
           row('将前', p.generalCycle)
           row('岁前', p.yearCycle)
+          row('换年', c.rules.year)
           if (c.lunar.isLeap) note.textContent = '闰月初一至十五按本月，十六起按下月。'
         } else {
           heading(qname(p), p.direction + ' · ' + p.element)
@@ -234,7 +238,7 @@
         guide(c.solarTerm + c.yuan + '取' + c.dun + numbers[c.ju] + '局。' + c.pillars.hour + '时属' +
           c.xunShou + '旬，' + c.xunShou + '遁' + c.hiddenStem + '，' + c.hiddenStem + '在地盘' + start + '宫。')
         if (Number.isInteger(c.doorSteps)) {
-          const move = c.doorSteps ? (c.dun === '阳遁' ? '顺' : '逆') + '行 ' + c.doorSteps + ' 步' : '当值旬首，走零步'
+          const move = c.doorSteps ? doorDirection(c) + ' ' + c.doorSteps + ' 步' : '当值旬首，走零步'
           guide('值使从' + start + '宫起，' + move + '，落' + end + '宫' + (door.rawPalace === 5 ? '，寄坤二宫' : '') + '。')
         }
         guide(c.rules.ju + '。' + c.rules.center + '。')
@@ -264,6 +268,7 @@
         })
         heading('节月', c.pillars.month)
         for (const t of [c.monthStart, c.monthEnd]) row(t.name, clock(t.time))
+        row('换年', c.rules.year)
         row('日主', c.dayMaster + c.details.day.stemElement)
         if (c.luck) {
           const a = c.luck.startAge

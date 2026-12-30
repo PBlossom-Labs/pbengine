@@ -149,6 +149,14 @@ test('三方四正按地支查找，单宫按宫数查找。局部数据独立�
   q.palaces.reverse()
   for (let i = 1; i <= 9; i++) assert.equal(web.focus(q,i).target.number, i)
   assert.equal(web.focus(q,8).target.starGuest, '天禽')
+  for (const [time, direction] of [['2026-01-01T12:00:00+08:00', '顺行'], ['2026-07-01T12:00:00+08:00', '逆行']]) {
+    const data = output.forAI(qimen.cast(time))
+    assert.equal(data.doorDirection, direction)
+    assert.equal(web.focus(data, 8).doorDirection, direction)
+    delete data.doorDirection
+    assert.equal(output.forAI(data).doorDirection, direction)
+    assert.equal(web.focus(data, 8).doorDirection, direction)
+  }
   assert.throws(() => web.focus(q, '8'))
   assert.throws(() => web.focus(q, 0))
 })

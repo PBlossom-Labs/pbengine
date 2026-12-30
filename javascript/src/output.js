@@ -40,9 +40,11 @@ function shape(chart) {
     }
   }
   if (c.method === 'qimen') {
+    const source = c.doorDirection === undefined
+      ? { ...c, doorDirection: ({ 阳遁: '顺行', 阴遁: '逆行' })[c.dun] } : c
     return {
       ...base, rules: pick(c.rules, COMMON + ' school ju center void horse'), pillars: pick(c.pillars, PILLARS),
-      ...pick(c, 'solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace doorSteps voidBranches horse'),
+      ...pick(source, 'solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace doorSteps doorDirection voidBranches horse'),
       zhiFu: pick(c.zhiFu, 'name rawPalace palace'), zhiShi: pick(c.zhiShi, 'name rawPalace palace'),
       pillarVoids: pick(c.pillarVoids, PILLARS),
       palaces: c.palaces.map(p => pick(p, 'number name direction element branches earthStem earthGuest heavenOrigin heavenStem heavenGuest star starGuest doorOrigin door deity voidBranches horse')),

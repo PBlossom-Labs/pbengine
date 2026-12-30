@@ -33,6 +33,33 @@ def annotate(node):
 
 
 class OutputTest(unittest.TestCase):
+    def test_focus(self):
+        z = ziwei.cast("1984-10-24T18:00:00+08:00", gender="female")
+        z["palaces"].reverse()
+        annotate(z)
+        part = output.focus(z, "寅")
+        self.assertEqual([p["name"] for p in [part["target"], part["opposite"], *part["trine"]]],
+                         ["命宫", "迁移", "官禄", "财帛"])
+        self.assertNotIn("田宅", json.dumps(part, ensure_ascii=False))
+        self.assertEqual(output.focus(z, "巳")["target"]["majorStars"], ["武曲", "破军"])
+        q = qimen.cast(AT)
+        annotate(q)
+        palace = output.focus(q, 8)
+        self.assertEqual((palace["target"]["starGuest"], palace["doorDirection"]), ("天禽", "顺行"))
+        del q["doorDirection"]
+        self.assertEqual(output.focus(q, 8), palace)
+        self.assertNotIn("doorDirection", q)
+        for item in (part, palace):
+            self.assertNotIn("time", item)
+            self.assertNotIn("gender", item)
+            self.assertNotIn(PRIVATE, json.dumps(item, ensure_ascii=False))
+        for chart, key in [(q, True), (q, 0), (q, "8"), (z, "子丑"), (part, "寅"), (bazi.cast(AT), 1)]:
+            with self.assertRaises(ValueError):
+                output.focus(chart, key)
+        z["palaces"][0] = z["palaces"][1]
+        with self.assertRaises(ValueError):
+            output.focus(z, "巳")
+
     def test_seven_outputs(self):
         for name, c in charts(AT).items():
             with self.subTest(method=name):

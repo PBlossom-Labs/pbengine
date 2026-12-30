@@ -138,6 +138,7 @@ def cast(at: Instant) -> dict:
         "solarTerm": solar_term, "termStart": term_start, "yuan": yuan, "fuTou": fu_tou,
         "dun": "阳遁" if step == 1 else "阴遁", "ju": ju,
         "xunShou": xun_shou, "hiddenStem": hidden_stem, "xunPalace": xun_palace, "doorSteps": offset,
+        "doorDirection": "顺行" if step == 1 else "逆行",
         "zhiFu": zhi_fu, "zhiShi": zhi_shi, "pillarVoids": pillar_voids, "voidBranches": void_branches,
         "horse": horse, "palaces": _rotate(earth, step, xun_palace, zhi_fu, zhi_shi, void_branches, horse),
     }

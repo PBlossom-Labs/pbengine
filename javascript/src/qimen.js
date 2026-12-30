@@ -129,7 +129,8 @@ function cast(at) {
       center: '中五寄坤二，天禽随天芮。旬首在五时值使从五起数，落五才寄二', void: '时旬', horse: '时支驿马',
     },
     solarTerm, termStart, yuan, fuTou, dun: step === 1 ? '阳遁' : '阴遁', ju,
-    xunShou, hiddenStem, xunPalace, doorSteps, zhiFu, zhiShi, pillarVoids, voidBranches, horse,
+    xunShou, hiddenStem, xunPalace, doorSteps, doorDirection: step === 1 ? '顺行' : '逆行',
+    zhiFu, zhiShi, pillarVoids, voidBranches, horse,
     palaces: rotate(earth, step, xunPalace, zhiFu, zhiShi, voidBranches, horse),
   }
   return { ...chart, reportText: report(chart) }

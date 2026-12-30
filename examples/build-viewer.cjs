@@ -2,6 +2,7 @@
 // eval, network requests or server. Optional brand assets are local to the owner.
 const fs = require('node:fs')
 const path = require('node:path')
+const page = require('./page.cjs')
 const root = path.resolve(__dirname, '../javascript')
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
 const script = code => '<script>\n' + code.replace(/<\/script/gi, '<\\/script') + '\n</script>'
@@ -39,7 +40,9 @@ function build(file, assetDirectory) {
     .replace('<!-- LICENSE -->', () => '<!--\n' + read('../LICENSE') + '\n-->')
     .replace('<!-- BRAND -->', () => brand(assetDirectory))
     .replace('<!-- ENGINE -->', () => script(runtime))
-    .replace('<!-- VIEWER -->', () => script(read('viewer.js')))
+    .replace('<!-- CHART -->', () => '<style id="pbe-css">' + page.css + '</style>')
+    .replace('<!-- VIEWER -->', () => '<script id="pbe-js">' + page.js + '</script>\n' +
+      script('const layout = ' + JSON.stringify(page.layout) + '\n' + page.compose + '\n' + read('viewer.js')))
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, html)
 }

@@ -15,7 +15,7 @@ birth = "2000-08-16T04:00:00+08:00"
 chart = ziwei.cast(birth, gender="female")
 print(chart["lifePalace"], chart["bureau"]["name"])  # 午 木三局
 print(output.text(chart))
-Path("ziwei.svg").write_text(output.svg(chart), encoding="utf-8")
+Path("ziwei.html").write_text(output.html(chart), encoding="utf-8")
 data = output.for_ai(chart)
 print(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
 
@@ -36,9 +36,11 @@ print(xiaoliuren.cast(at, numbers=[1, 2, 3])["palace"]["name"])  # 赤口
 - 日柱在 23 点进入次日，节令表取到分钟。紫微本命用农历年，闰月十六起按次月安星。四柱用立春换年，交节换月。奇门采用时家转盘拆补法，中五寄坤二。
 - 紫微的 `gender` 必填，取 `"male"` 或 `"female"`。八字省略性别时只排四柱，`luck` 为 `None`。
 - 六爻依投掷顺序从初爻填到上爻，六、九为动爻。梅花和小六壬报数各接受三个 1 至 9007199254740991 的整数。
-- 大六壬可用 `longitude` 校正真太阳时，经度校正限 1900-01-02 至 2100-12-29。`month_general`、`hour_branch`、`noble_mode` 分别手选月将、占时和昼夜贵人。
+- 大六壬可用 `longitude` 校正真太阳时，经度校正限 1900-01-02 至 2100-12-29。`month_general`、`hour_branch`、`noble_mode` 分别手选月将、占时和昼夜贵人。涉害默认用 `she_hai="pb"`，可传 `she_hai="tanyuan"` 依《大六壬探原》计数。
 - 梅花、大六壬、小六壬可以传入 `question`。给 AI 的字典按 `pbengine.chart.v1` 输出，不含原始问题和经度，仍可能含出生时刻和性别。文字报告可能包含备注。
 - 历法和排盘提供复算数据，不推断现实事件。兼容旧导入 `from pblossom import meihua`。请勿与 `pblossom-core` 安装到同一环境。
+
+`output.html(chart)` 将同一份盘面数据、样式和交互脚本放入一个离线网页。双击打开可以选宫，运行 Python 时无须安装 Node.js。文件含排盘时刻与参数，分享前请先核对。
 
 ## 测试
 

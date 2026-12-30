@@ -1,6 +1,6 @@
 {
   "name": "@pblossom/engine",
-  "version": "0.3.0-dev.1",
+  "version": "0.3.0-dev.2",
   "algorithmVersion": "0.1.0",
   "license": "MIT",
   "homepage": "https://pblossom.art/",
@@ -10,7 +10,10 @@
       "import": "./javascript/index.mjs",
       "require": "./javascript/index.cjs",
       "default": "./javascript/index.cjs"
-    }
+    },
+    "./web": "./python/src/pblossom/web/board.js",
+    "./web.css": "./python/src/pblossom/web/board.css",
+    "./page": "./examples/page.cjs"
   },
   "engines": {
     "node": ">=18"
@@ -26,13 +29,14 @@
     "javascript/src",
     "docs",
     "fixtures",
-    "examples"
+    "examples",
+    "python/src/pblossom/web"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PBlossom-Labs/pbengine.git"
   },
-  "description": "Offline Chinese calendar, Zi Wei Dou Shu, Qimen, BaZi, Liu Yao, Meihua, Da Liu Ren and Xiao Liu Ren charts in SVG, text and JSON.",
+  "description": "Offline Chinese calendar, Zi Wei Dou Shu, Qimen, BaZi, Liu Yao, Meihua, Da Liu Ren and Xiao Liu Ren charts with interactive HTML, text and JSON.",
   "publishConfig": {
     "access": "public"
   }

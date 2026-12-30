@@ -1,7 +1,6 @@
 // Convert an existing cast, never cast again. Machine exports omit reports,
 // caller questions, notes and presentation fields. Preserve the raw cast separately.
 const { algorithmVersion } = require('../package.json')
-const { render } = require('./diagram.js')
 
 const PILLARS = 'year month day hour'
 const COMMON = 'zone year month day'
@@ -43,7 +42,7 @@ function shape(chart) {
   if (c.method === 'qimen') {
     return {
       ...base, rules: pick(c.rules, COMMON + ' school ju center void horse'), pillars: pick(c.pillars, PILLARS),
-      ...pick(c, 'solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace voidBranches horse'),
+      ...pick(c, 'solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace doorSteps voidBranches horse'),
       zhiFu: pick(c.zhiFu, 'name rawPalace palace'), zhiShi: pick(c.zhiShi, 'name rawPalace palace'),
       pillarVoids: pick(c.pillarVoids, PILLARS),
       palaces: c.palaces.map(p => pick(p, 'number name direction element branches earthStem earthGuest heavenOrigin heavenStem heavenGuest star starGuest doorOrigin door deity voidBranches horse')),
@@ -107,6 +106,7 @@ function shape(chart) {
     return {
       ...legacy, method: 'liuren', time: clock(c.calendar.solar),
       ...pick(c.calendar, 'trueSolarTime lunar jieqiPrev jieqiNext ganzhi'),
+      version: l.sheHai ? '0.1.1' : legacy.version, sheHai: scalar(l.sheHai ?? 'pb'),
       ...pick(l, 'monthGeneral monthGeneralOverridden hourBranch hourBranchOverridden nobleMode nobleModeOverridden nobleBranch nobleEarth xun emptyBranches courseTypes'),
       hiddenStems: l.hiddenStems.map(s => scalar(s.ganzhi)),
       twelveGenerals: l.twelveGenerals.map(g => pick(g, 'earth heaven general')),
@@ -123,9 +123,22 @@ function shape(chart) {
   throw new TypeError('请传入 PBEngine 排盘结果')
 }
 
+function warning(d) {
+  const t = d.time.slice(0, 16)
+  if ((d.method === 'ziwei' || d.method === 'xiaoliuren') && t >= '2057-09-27T23:00' && t < '2057-10-27T23:00') {
+    return '此月朔时接近午夜。PB 取 9 月 29 日为农历九月初一，与香港天文台预报相差一天。'
+  }
+  if ((d.method === 'qimen' && t === d.termStart.replace(' ', 'T')) ||
+      (d.method === 'bazi' && t === d.monthStart.time.slice(0, 16))) {
+    return '正值交节这一分钟。PB 按分钟换节，按秒或四舍五入的历表可能排出不同结果。'
+  }
+}
+
 function forAI(chart) {
   // Plain, independent JSON even when a caller later annotates the original cast.
   const data = shape(chart)
+  const caution = warning(data)
+  if (caution) data.warning = caution
   if (data.method === 'meihua') {
     Object.assign(data.rules, {
       year: '立春', month: '十二节·按分', numbers: '依次为上卦、下卦、动爻，分别除以八、八、六，整除取除数',
@@ -138,6 +151,7 @@ function forAI(chart) {
     data.rules.lunarDay = '00:00'
     data.rules.clock = data.trueSolarTime ? '真太阳时' : '北京时间'
     data.rules.monthGeneral = '前后中气定月将，手选优先'
+    data.rules.sheHai = data.sheHai === 'tanyuan' ? '《大六壬探原》，计起点，按贼克方向数' : 'PB，不计起点，只数上神受克'
     delete data.trueSolarTime
   } else if (data.method === 'xiaoliuren') {
     data.rules.count = data.by === 'num' ? '第一数从大安起一，后两数各从上一步的落宫起一' :
@@ -148,7 +162,8 @@ function forAI(chart) {
 
 function text(chart) {
   const c = shape(chart)
-  if (c.method !== 'meihua') return chart.reportText
+  const caution = warning(c)
+  if (c.method !== 'meihua') return chart.reportText + (caution ? '\n' + caution : '')
   const rows = [
     '梅花　' + c.time, '四柱　' + Object.values(c.pillars).join('　'),
     '报数　' + c.numbers.join(' ') + '　' + '初二三四五上'[c.movingLine - 1] + '爻动',
@@ -162,8 +177,4 @@ function text(chart) {
   return rows.join('\n')
 }
 
-function svg(chart) {
-  return render(shape(chart))
-}
-
-module.exports = { forAI, text, svg }
+module.exports = { forAI, text }

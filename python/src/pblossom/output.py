@@ -1,7 +1,9 @@
-"""在同一份排盘结果上生成文字、SVG 或供 AI 使用的精简数据。"""
+"""在同一份排盘结果上生成文字、交互网页或供 AI 使用的精简数据。"""
+
+from importlib.resources import files
+import json
 
 from . import ALGORITHM_VERSION
-from .diagram import render as _render
 
 _PILLARS = "year month day hour"
 _COMMON = "zone year month day"
@@ -75,7 +77,7 @@ def _shape(c):
         return {
             **base, "rules": _pick(c["rules"], _COMMON + " school ju center void horse"),
             "pillars": _pick(c["pillars"], _PILLARS),
-            **_pick(c, "solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace voidBranches horse"),
+            **_pick(c, "solarTerm termStart yuan fuTou dun ju xunShou hiddenStem xunPalace doorSteps voidBranches horse"),
             "zhiFu": _pick(c["zhiFu"], "name rawPalace palace"), "zhiShi": _pick(c["zhiShi"], "name rawPalace palace"),
             "pillarVoids": _pick(c["pillarVoids"], _PILLARS),
             "palaces": [_pick(p, "number name direction element branches earthStem earthGuest heavenOrigin heavenStem "
@@ -122,6 +124,8 @@ def _shape(c):
         return {
             **legacy, "method": "liuren", "time": _clock(c["calendar"]["solar"]),
             **_pick(c["calendar"], "trueSolarTime lunar jieqiPrev jieqiNext ganzhi"),
+            "version": "0.1.1" if "sheHai" in info else ALGORITHM_VERSION,
+            "sheHai": _scalar(info.get("sheHai", "pb")),
             **_pick(info, "monthGeneral monthGeneralOverridden hourBranch hourBranchOverridden nobleMode "
                           "nobleModeOverridden nobleBranch nobleEarth xun emptyBranches courseTypes"),
             "hiddenStems": [_scalar(s["ganzhi"]) for s in info["hiddenStems"]],
@@ -139,9 +143,20 @@ def _shape(c):
     raise ValueError("请传入 PBEngine 排盘结果")
 
 
+def _warning(d):
+    t = d["time"][:16]
+    if d["method"] in ("ziwei", "xiaoliuren") and "2057-09-27T23:00" <= t < "2057-10-27T23:00":
+        return "此月朔时接近午夜。PB 取 9 月 29 日为农历九月初一，与香港天文台预报相差一天。"
+    if (d["method"] == "qimen" and t == d["termStart"].replace(" ", "T") or
+            d["method"] == "bazi" and t == d["monthStart"]["time"][:16]):
+        return "正值交节这一分钟。PB 按分钟换节，按秒或四舍五入的历表可能排出不同结果。"
+
+
 def for_ai(chart: dict) -> dict:
     """返回脱离原结果的副本，排除问题、备注、经度、报告和界面专用字段。"""
     data = _shape(chart)
+    if warning := _warning(data):
+        data['warning'] = warning
     if data["method"] == "meihua":
         data["rules"].update(
             year="立春", month="十二节·按分", numbers="依次为上卦、下卦、动爻，分别除以八、八、六，整除取除数",
@@ -150,6 +165,8 @@ def for_ai(chart: dict) -> dict:
     elif data["method"] == "liuren":
         data["rules"].update(year="立春", month="十二节·按分", lunarDay="00:00")
         data["rules"]["clock"] = "真太阳时" if data.pop("trueSolarTime") else "北京时间"
+        data["rules"]["sheHai"] = ("《大六壬探原》，计起点，按贼克方向数" if data["sheHai"] == "tanyuan"
+                                    else "PB，不计起点，只数上神受克")
         data["rules"]["monthGeneral"] = "前后中气定月将，手选优先"
     elif data["method"] == "xiaoliuren":
         data["rules"]["count"] = ("第一数从大安起一，后两数各从上一步的落宫起一" if data["by"] == "num" else
@@ -161,7 +178,8 @@ def text(chart: dict) -> str:
     """输出中文文字盘，沿用旧版人读报告中的备注。"""
     c = _shape(chart)
     if c["method"] != "meihua":
-        return chart["reportText"]
+        warning = _warning(c)
+        return chart["reportText"] + ("\n" + warning if warning else "")
     rows = [
         "梅花　" + c["time"], "四柱　" + "　".join(c["pillars"].values()),
         "报数　" + " ".join(map(str, c["numbers"])) + "　" + "初二三四五上"[c["movingLine"] - 1] + "爻动",
@@ -174,6 +192,11 @@ def text(chart: dict) -> str:
     return "\n".join(rows)
 
 
-def svg(chart: dict) -> str:
-    """输出可独立保存的静态 SVG，不加载外部资源。"""
-    return _render(_shape(chart))
+def html(chart: dict) -> str:
+    """生成一份可离线点选的网页，只嵌入原盘的结构化字段。"""
+    web = files("pblossom").joinpath("web")
+    page = web.joinpath("page.html").read_text(encoding="utf-8")
+    page = page.replace("/* BOARD */", web.joinpath("board.css").read_text(encoding="utf-8"))
+    page = page.replace("/* SCRIPT */", web.joinpath("board.js").read_text(encoding="utf-8"))
+    data = json.dumps({"data": for_ai(chart), "selected": None}, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    return page.replace("__PB_DATA__", data.replace("<", r"\u003c"))

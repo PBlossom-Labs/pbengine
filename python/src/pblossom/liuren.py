@@ -112,28 +112,34 @@ def _lessons(day_stem, day_branch, sky):
     ]
 
 
-def _harm_depth(lesson):
+def _harm_depth(lesson, she_hai):
     start = ZHI.index(lesson["lower"])
     home = ZHI.index(lesson["upper"])
     upper_element = WUXING[lesson["upper"]]
-    # 起点和本家不计，每位的地支和寄干分别计受克。
+    # PB 不计起点，只数上神受克。《大六壬探原》卷上推演篇计起点并区分贼克方向。
+    # 两法都不计本家，地支和寄干分别计。
+    include_start = she_hai == "tanyuan"
+    upper_attacks = include_start and lesson["relation"] == "上克下"
     depth = 0
-    for step in range(1, (home - start) % 12 or 12):
+    for step in range(0 if include_start else 1, (home - start) % 12):
         branch = ZHI[(start + step) % 12]
-        depth += sum(KE[WUXING[sign]] == upper_element for sign in [branch, *STEMS_AT_BRANCH[branch]])
+        for sign in [branch, *STEMS_AT_BRANCH[branch]]:
+            element = WUXING[sign]
+            depth += KE[upper_element] == element if upper_attacks else KE[element] == upper_element
     return depth
 
 
-def _select_initial(candidates, day_is_yang, kinds):
-    if len(candidates) == 1:
+def _select_initial(candidates, day_is_yang, kinds, she_hai):
+    # 先分贼克，再按上神数候选。四课原位保留，深浅相等时仍按干支先后取用。
+    if len({lesson["upper"] for lesson in candidates}) == 1:
         return candidates[0]["upper"]
     same_polarity = [lesson for lesson in candidates if (lesson["upper"] in YANG) == day_is_yang]
-    if len(same_polarity) == 1:
+    if len({lesson["upper"] for lesson in same_polarity}) == 1:
         kinds.append("比用")
         return same_polarity[0]["upper"]
     kinds.append("涉害")
     pool = same_polarity or candidates
-    depths = [_harm_depth(lesson) for lesson in pool]
+    depths = [_harm_depth(lesson, she_hai) for lesson in pool]
     deepest = max(depths)
     pool = [lesson for lesson, depth in zip(pool, depths) if depth == deepest]
     for priority in (MENG, ZHONG):
@@ -146,7 +152,7 @@ def _select_initial(candidates, day_is_yang, kinds):
     return preferred["upper"]
 
 
-def _transmission_branches(day_stem, day_branch, lessons, sky, earth):
+def _transmission_branches(day_stem, day_branch, lessons, sky, earth, she_hai):
     kinds = []
     is_yang = day_stem in YANG
     beike = [lesson for lesson in lessons if lesson["relation"] == "下贼上"]
@@ -156,7 +162,7 @@ def _transmission_branches(day_stem, day_branch, lessons, sky, earth):
     if all(sky[branch] == branch for branch in ZHI):
         kinds.append("伏吟课")
         if beike or yuanshou:
-            initial = _select_initial(beike or yuanshou, is_yang, kinds)
+            initial = _select_initial(beike or yuanshou, is_yang, kinds, she_hai)
         else:
             initial = GAN_HOME[day_stem] if is_yang else day_branch
         middle = XING[initial]
@@ -172,14 +178,14 @@ def _transmission_branches(day_stem, day_branch, lessons, sky, earth):
     if all(sky[branch] == CHONG[branch] for branch in ZHI):
         kinds.append("返吟课")
         if beike or yuanshou:
-            initial = _select_initial(beike or yuanshou, is_yang, kinds)
+            initial = _select_initial(beike or yuanshou, is_yang, kinds, she_hai)
             return (initial, CHONG[initial], initial), kinds
         kinds.append("井栏射")
         return (YIMA[day_branch], branch_upper, stem_upper), kinds
 
     if beike or yuanshou:
         kinds.append("重审课" if beike else "元首课")
-        initial = _select_initial(beike or yuanshou, is_yang, kinds)
+        initial = _select_initial(beike or yuanshou, is_yang, kinds, she_hai)
         return (initial, sky[initial], sky[sky[initial]]), kinds
 
     def bazhuan():
@@ -195,7 +201,7 @@ def _transmission_branches(day_stem, day_branch, lessons, sky, earth):
     haoshi = [lesson for lesson in lessons if KE[day_element] == WUXING[lesson["upper"]]]
     if hushi or haoshi:
         kinds = ["遥克课", "蒿矢" if hushi else "弹射"]
-        initial = _select_initial(hushi or haoshi, is_yang, kinds)
+        initial = _select_initial(hushi or haoshi, is_yang, kinds, she_hai)
         return (initial, sky[initial], sky[sky[initial]]), kinds
 
     distinct = {(lesson["lower"], lesson["upper"]) for lesson in lessons}
@@ -246,6 +252,8 @@ def build_report(data):
         f'月将：{chart["monthGeneral"]}将{mark("monthGeneral")}　占时：{chart["hourBranch"]}时{mark("hourBranch")}　'
         f'贵人：{chart["nobleMode"]} {chart["nobleBranch"]}，落地盘 {chart["nobleEarth"]}{mark("nobleMode")}',
         f'旬空：{chart["xun"]}旬，{chart["emptyBranches"]}空',
+        ('涉害取法：《大六壬探原》（计起点，按贼克方向数）' if chart.get("sheHai") == "tanyuan"
+         else '涉害取法：PB（不计起点，只数上神受克）'),
         f'课体：{"、".join(chart["courseTypes"]) or "未识别"}',
         f"天地盘：{plate}", f"四课：{lessons}", f"三传：{transmissions}",
     ]
@@ -259,10 +267,13 @@ def _valid_override(value, values, label):
         raise ValueError(f"{label}无效。")
 
 
-def _perform(wall, *, longitude=None, month_general=None, hour_branch=None, noble_mode=None, question=""):
+def _perform(wall, *, longitude=None, month_general=None, hour_branch=None, noble_mode=None,
+             she_hai="pb", question=""):
     _valid_override(month_general, tuple(ZHI), "月将")
     _valid_override(hour_branch, tuple(ZHI), "占时")
     _valid_override(noble_mode, ("day", "night"), "昼夜贵人")
+    if she_hai not in ("pb", "tanyuan"):
+        raise ValueError("涉害取法须为 pb 或 tanyuan")
     time = _wall_datetime(wall)
     if longitude is not None:
         if (not isinstance(longitude, (int, float)) or isinstance(longitude, bool)
@@ -280,7 +291,7 @@ def _perform(wall, *, longitude=None, month_general=None, hour_branch=None, nobl
     sky = {branch: ZHI[(index + shift) % 12] for index, branch in enumerate(ZHI)}
     earth = {upper: lower for lower, upper in sky.items()}
     lessons = _lessons(day_stem, day_branch, sky)
-    branches, kinds = _transmission_branches(day_stem, day_branch, lessons, sky, earth)
+    branches, kinds = _transmission_branches(day_stem, day_branch, lessons, sky, earth, she_hai)
     generals, mode, noble, noble_earth = _generals(day_stem, hour, earth, noble_mode)
     xun_start = (ZHI.index(day_branch) - GAN.index(day_stem)) % 12
     xun = "甲" + ZHI[xun_start]
@@ -310,6 +321,7 @@ def _perform(wall, *, longitude=None, month_general=None, hour_branch=None, nobl
             "ganzhi": f'{info["gzYear"]}年 {info["gzMonth"]}月 {day_stem}{day_branch}日 {hour_gz}时',
         },
         "liuren": {
+            "sheHai": she_hai,
             "monthGeneral": month, "monthGeneralOverridden": month_general is not None,
             "hourBranch": hour, "hourBranchOverridden": hour_branch is not None,
             "nobleMode": mode, "nobleModeOverridden": noble_mode is not None,
@@ -330,18 +342,18 @@ def perform_liuren(params):
     return _perform(
         wall, longitude=params.get("longitude"), month_general=overrides.get("monthGeneral"),
         hour_branch=overrides.get("hourBranch"), noble_mode=overrides.get("nobleMode"),
-        question=params.get("question", ""),
+        she_hai=overrides.get("sheHai", "pb"), question=params.get("question", ""),
     )
 
 
 def cast(at, *, longitude=None, month_general=None, hour_branch=None, noble_mode=None,
-         question=""):
-    """按明确的瞬间排盘，返回天地盘、四课、三传与天将。"""
+         she_hai="pb", question=""):
+    """按明确的瞬间排盘，涉害默认沿用 PB 取法，tanyuan 按《大六壬探原》取用。"""
     wall = calendar.instant_to_wall(at)
     calendar.check_supported_wall(wall, longitude=longitude)
     # 与 JavaScript 入口和记录中的北京时间一致。先取到整秒，再做真太阳时校正。
     wall = wall // 1000 * 1000
     return _perform(
         wall, longitude=longitude, month_general=month_general,
-        hour_branch=hour_branch, noble_mode=noble_mode, question=question,
+        hour_branch=hour_branch, noble_mode=noble_mode, she_hai=she_hai, question=question,
     )

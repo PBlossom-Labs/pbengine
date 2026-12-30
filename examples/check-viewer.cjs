@@ -14,9 +14,9 @@ function layout() {
   const $ = s => document.querySelector(s)
   const errors = []
   if (document.documentElement.scrollWidth > innerWidth) errors.push('页面横溢')
-  if (!$('#error').hidden || !$('#board svg')) errors.push('排盘失败 ' + $('#error').textContent)
+  if (!$('#error').hidden || !$('#board .pbe-cell') || $('#board svg, #board canvas, #board img')) errors.push('排盘失败 ' + $('#error').textContent)
   if (/undefined|NaN|\[object Object\]/.test(document.body.innerText)) errors.push('字段缺失')
-  for (const el of document.querySelectorAll('button,input,select,.mini,.mini small,.mini strong')) {
+  for (const el of document.querySelectorAll('button,input,select,.pbe-cell,.pbe-cell small,.pbe-cell strong')) {
     if (!el.offsetWidth) continue
     if (el.scrollWidth > el.clientWidth + 1) errors.push(el.tagName + ' 溢出 ' + el.textContent)
     if (el.matches('button,input,select') && (el.offsetWidth < 44 || el.offsetHeight < 44)) {
@@ -30,20 +30,25 @@ function layout() {
   return errors
 }
 
-// Check the actual glyph boxes, including dense palaces and a long number.
-function inspectSVG() {
-  const svg = document.querySelector('#board svg')
-  const { width, height } = svg.viewBox.baseVal
-  const labels = Array.from(svg.querySelectorAll('text')).filter(e => e.textContent)
-    .map(e => ({ box: e.getBBox(), text: e.textContent }))
+// Measure actual text runs, including line breaks after reflow.
+function inspectBoard() {
   const errors = []
-  for (let i = 0; i < labels.length; i++) {
-    const { box: p, text } = labels[i]
-    if (!p.width || p.x < 0 || p.x + p.width > width || p.y < 0 || p.y + p.height > height) errors.push(text)
-    for (let j = 0; j < i; j++) {
-      const q = labels[j].box
-      if (p.x + p.width > q.x + 1 && q.x + q.width > p.x + 1 &&
-          p.y + p.height > q.y + 1 && q.y + q.height > p.y + 1) errors.push([labels[j].text, text])
+  for (const cell of document.querySelectorAll('.pbe-cell')) {
+    const box = cell.getBoundingClientRect()
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+    const rects = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const r of range.getClientRects()) {
+        if (r.width < 1) continue
+        if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1) {
+          errors.push('越界 ' + node.textContent)
+        }
+        if (rects.some(t => r.left < t.right - 2 && r.right > t.left + 2 &&
+            r.top < t.bottom - 2 && r.bottom > t.top + 2)) errors.push('重叠 ' + node.textContent)
+        rects.push(r)
+      }
     }
   }
   return errors
@@ -102,7 +107,7 @@ async function run() {
       for (const name of methods) {
         await method(name).evaluate(el => el.click())
         const issues = await page.evaluate(layout)
-        if (width === 1440) issues.push(...await page.evaluate(inspectSVG))
+        issues.push(...await page.evaluate(inspectBoard))
         if (issues.length) errors.push([width, name, issues])
       }
     }
@@ -111,23 +116,54 @@ async function run() {
       await page.click('[data-sex=male]')
       await page.fill('#date', date)
       await page.fill('#time', hour + ':00:00')
-      errors.push(...await page.evaluate(inspectSVG))
+      errors.push(...await page.evaluate(inspectBoard))
     }
     await page.click('#reset')
-    await page.click('.pick[data-pos="0-0"]')
+    await page.click('.pbe-pick[data-pos="0-0"]')
     await page.keyboard.press('ArrowRight')
     assert.match(await page.textContent('#details h2'), /命宫/)
+    await page.click('.pbe-explain summary')
+    assert.match(await page.innerText('.pbe-explain'), /紫微落午宫/)
+    assert.equal(await page.locator('[data-relation=对宫] .pbe-relation').evaluate(el =>
+      getComputedStyle(el).display.endsWith('flex') && parseFloat(getComputedStyle(el, '::before').width) > 0), true)
+    await page.click('#part')
+    const zi = JSON.parse(await page.evaluate(() => window.copied))
+    assert.deepEqual([zi.target.name, zi.opposite.name, ...zi.trine.map(x => x.name)], ['命宫','迁移','官禄','财帛'])
+    assert.equal(await page.locator('[data-relation=三合]').count(), 2)
+    assert.equal(await page.locator('[data-relation=对宫]').count(), 1)
     await page.setViewportSize({ width: 375, height: 812 })
     await method('qimen').tap()
-    const selected = page.locator('.pick[aria-pressed=true]')
+    const selected = page.locator('.pbe-pick[aria-pressed=true]')
     assert.match(await selected.innerText(), /天芮 天禽/)
     assert.match(await page.textContent('#details'), /天芮（本位二宫）、天禽（本位五宫）/)
-    await page.tap('.pick[data-pos="1-1"]')
+    await page.tap('.pbe-explain summary')
+    assert.match(await page.innerText('.pbe-explain'), /从五宫起，顺行 8 步，落四宫/)
+    await page.tap('#part')
+    const qm = JSON.parse(await page.evaluate(() => window.copied))
+    assert.equal(qm.target.number, 8)
+    assert.equal(qm.target.starGuest, '天禽')
+    assert.ok(!('time' in qm))
+    await page.tap('.pbe-pick[data-pos="1-1"]')
     assert.match(await page.textContent('#details h2'), /中五宫/)
     await page.tap('#enlarge')
-    assert.ok(await page.isVisible('#board svg'))
+    assert.ok(await page.isVisible('#board.is-large .pbe-grid'))
     await page.keyboard.press('Escape')
-    assert.ok(!await page.isVisible('#board svg'))
+    assert.ok(!await page.isVisible('#board.is-large'))
+    await view('ai').tap()
+    await view('chart').tap()
+    assert.equal(await selected.getAttribute('data-palace'), '5')
+    await method('liuren').tap()
+    await page.click('#reset')
+    await view('ai').tap()
+    const trans = c => c.threeTransmissions.map(t => t.branch).join('')
+    assert.equal(trans(await json()), '寅酉辰')
+    await page.tap('[data-she=tanyuan]')
+    const alternative = await json()
+    assert.equal(trans(alternative), '子未寅')
+    assert.equal(alternative.sheHai, 'tanyuan')
+    await view('chart').tap()
+    assert.match(await page.textContent('#details'), /大六壬探原/)
+    await page.click('#reset')
     await method('meihua').tap()
     const first = page.locator('#values input').first()
     await first.fill('')
@@ -135,7 +171,7 @@ async function run() {
     assert.equal(await first.inputValue(), '12345678901234567')
     assert.ok(await page.isVisible('#error'))
     assert.ok(!await page.isVisible('#save'))
-    assert.equal(await page.locator('#board svg').count(), 0)
+    assert.equal(await page.locator('#board .pbe-board').count(), 0)
     await first.fill('9007199254740991')
     await view('ai').tap()
     assert.equal((await json()).numbers[0], Number.MAX_SAFE_INTEGER)
@@ -167,11 +203,31 @@ async function run() {
       await method(name).tap()
       await page.tap('#reset')
       await view('chart').tap()
-      const svg = (await save(page, '#plain', 'svg')).toString()
-      const png = await save(page, '#save', 'png')
-      assert.equal(png.readUInt32BE(16), 2400)
-      assert.equal(png.readUInt32BE(20), 2 * Number(svg.match(/height="(\d+)"/)[1]))
-      assert.ok(png.length > 20000)
+      const saved = (await save(page, '#plain', 'html')).toString()
+      assert.doesNotMatch(saved, /<svg|<img|<canvas|<script src=/i)
+      const record = JSON.parse(saved.match(/id="chart">(.+?)<\/script>/s)[1])
+      const offline = await browser.newPage({ locale: 'zh-CN', viewport: { width: 375, height: 812 } })
+      offline.setDefaultTimeout(4000)
+      offline.on('pageerror', e => errors.push(e.message))
+      offline.on('request', req => { if (/^https?:/.test(req.url())) errors.push(req.url()) })
+      const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'pbe-'))
+      const filename = path.join(dir, name + '.html')
+      try {
+        fs.writeFileSync(filename, saved)
+        await offline.goto(pathToFileURL(filename).href)
+      } finally {
+        fs.unlinkSync(filename)
+        fs.rmdirSync(dir)
+      }
+      assert.equal(await offline.locator('.pbe-cell').count(), await page.locator('.pbe-cell').count())
+      assert.equal(await offline.textContent('.pbe-grid'), await page.textContent('.pbe-grid'))
+      if (record.data.palaces) {
+        const pick = offline.locator('.pbe-pick[aria-pressed=false]').first()
+        const key = await pick.getAttribute('data-palace')
+        await pick.click()
+        assert.equal(await offline.getAttribute('[aria-pressed=true]', 'data-palace'), key)
+      }
+      await offline.close()
       await view('text').tap()
       const text = await page.textContent('#report')
       assert.equal((await save(page, '#plain', 'txt')).toString(), text)
@@ -185,15 +241,35 @@ async function run() {
         name === 'liuyao' ? engine.liuyao.cast(data.inputLines, data.time) :
         engine[name].cast(data.time, { gender: data.gender, numbers: data.nums })
       assert.deepEqual(engine.output.forAI(reconstructed), data)
-      assert.equal(engine.output.svg(reconstructed), svg)
+      assert.deepEqual(record.data, data)
       assert.equal(engine.output.text(reconstructed), text)
     }
     await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error()) })
     await page.tap('#save')
     assert.ok(await page.isVisible('#transfer'))
     assert.deepEqual(JSON.parse(await page.inputValue('#transfer')), await json())
+    // A Python/Node JSON response can be embedded twice without shared selection.
+    const checks = await page.evaluate(() => {
+      const first = document.createElement('div'), second = document.createElement('div')
+      const data = engine.output.forAI(engine.ziwei.cast('2000-08-16T04:00:00+08:00', {gender:'female'}))
+      const a = PBEngineWeb.mount(first, data), b = PBEngineWeb.mount(second, data)
+      first.querySelector('[data-palace=子]').click()
+      const good = a.selected === '子' && b.selected === '午' && b.focus().target.name === '命宫'
+      const t = '2026-01-01T12:00:00+08:00'
+      for (let i = 0; i < 384; i++) {
+        const n = (i >> 6) + 1
+        const cast = engine.meihua.cast([(i >> 3) % 8 + 1, i % 8 + 1, n], t)
+        PBEngineWeb.mount(first, engine.output.forAI(cast))
+        const rows = [...first.querySelectorAll('.pbe-hex')]
+        if (rows.length !== 3 || first.querySelectorAll('.pbe-hex .pbe-accent').length !== 2) return false
+        for (const row of rows.slice(0, 2)) if (!row.children[6-n].classList.contains('pbe-accent')) return false
+        if (rows[0].children[6-n].className === rows[1].children[6-n].className) return false
+      }
+      return good
+    })
+    assert.ok(checks)
     assert.deepEqual(errors, [])
-    console.log(browserName, widths.length * methods.length, 'layouts, 28 exports, offline controls passed')
+    console.log(browserName, widths.length * methods.length, 'layouts, 21 exports, offline controls passed')
   } finally {
     await browser.close()
   }

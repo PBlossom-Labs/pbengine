@@ -10,7 +10,7 @@
     "day": "23:00",
     "school": "时家转盘",
     "ju": "拆补法，按交节分钟换气，按日符头定元",
-    "center": "中五寄坤二，天禽随天芮",
+    "center": "中五寄坤二，天禽随天芮。旬首在五时值使从五起数，落五才寄二",
     "void": "时旬",
     "horse": "时支驿马"
   },
@@ -29,6 +29,7 @@
   "xunShou": "甲戌",
   "hiddenStem": "己",
   "xunPalace": 5,
+  "doorSteps": 8,
   "voidBranches": [
     "申",
     "酉"

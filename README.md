@@ -1,6 +1,6 @@
 # PBEngine
 
-用 JavaScript 或 Python 在本地查历法、排七种中国传统盘。一次计算可以得到**盘图、中文文字和给 AI 的 JSON 数据**。运行时不需要联网、安装第三方库或提供密钥。
+用 JavaScript 或 Python 在本地查历法、排七种中国传统盘。一次计算可以得到**交互网页、中文排盘报告和给 AI 的 JSON 数据**。运行时不需要联网、安装第三方库或提供密钥。
 
 [直接试排](#直接试排) · [在代码里用](#在代码里用) · [给 AI 的字段](docs/output.md) · [Python](python/) · [MIT 许可证](LICENSE)
 
@@ -14,7 +14,7 @@
 npm run viewer
 ```
 
-打开生成的 `dist/PBEngine.html`。文件可以单独复制到另一台电脑，双击后在浏览器里离线使用。选择方法和时间，点选紫微或奇门的宫位看详情。窄屏先看简盘，点「放大」看全图。可以保存 PNG 或 SVG，切到「文字」或「AI 数据」也可以复制或下载。
+打开生成的 `dist/PBEngine.html`。文件可以单独复制到另一台电脑，双击后在浏览器里离线使用。选择方法和时间，点选紫微或奇门的宫位看详情。窄屏先看简盘，点「放大」查看细项。点「保存网页」后，重开文件仍可选宫。切到「文字」或「AI 数据」可以复制或下载。
 
 | 方法 | 需要提供 | 可以查看 |
 | --- | --- | --- |
@@ -28,15 +28,11 @@ npm run viewer
 
 ### 紫微本命盘
 
-图里保留主辅星和生年四化。点选离线页里的宫位，可以再看杂曜和小限。也可以直接读[这张盘的 AI 数据](docs/ziwei.json)。
-
-![示例盘，女，2000 年 8 月 16 日寅时，命宫在午，木三局](docs/ziwei.svg)
+试排页默认是 2000 年 8 月 16 日寅时，女。点命宫，可同时看到对宫迁移、三合官禄和财帛。展开「紫微星为什么在午宫？」看推算步骤。可以单独复制这四宫，也可以读[完整十二宫数据](docs/ziwei.json)。
 
 ### 时家奇门盘
 
-这张盘的值符是天禽，随天芮落在艮八宫。[同盘的 AI 数据](docs/qimen.json)把两颗星分开列出。
-
-![示例盘，2026 年 1 月 1 日午时，阳遁四局，值符天禽落艮八宫](docs/qimen.svg)
+切到奇门。2026 年 1 月 1 日午时为阳遁四局。值符天禽随天芮落在艮八宫。点选艮宫或查看[同盘的 AI 数据](docs/qimen.json)，可以分清哪颗星原在中五宫。
 
 ## 在代码里用
 
@@ -51,7 +47,8 @@ const { ziwei, output } = require('@pblossom/engine')
 const chart = ziwei.cast('2000-08-16T04:00:00+08:00', { gender: 'female' })
 console.log(chart.lifePalace, chart.palaces.find(p => p.name === '命宫').majorStars)
 console.log(output.text(chart))
-const svg = output.svg(chart)
+const page = require('@pblossom/engine/page').html(chart)
+require('node:fs').writeFileSync('ziwei.html', page)
 const data = output.forAI(chart)
 ```
 
@@ -60,14 +57,17 @@ const data = output.forAI(chart)
 使用 Python 3.11 或更高版本。在虚拟环境中从仓库根目录运行 `uv pip install ./python`。
 
 ```python
+from pathlib import Path
 from pbengine import ziwei, output
 
 chart = ziwei.cast("2000-08-16T04:00:00+08:00", gender="female")
 print(chart["lifePalace"], next(p["majorStars"] for p in chart["palaces"] if p["name"] == "命宫"))
 print(output.text(chart))
-svg = output.svg(chart)
+Path("ziwei.html").write_text(output.html(chart), encoding="utf-8")
 data = output.for_ai(chart)
 ```
+
+两种语言保存的网页都能离线选宫，无需安装前端框架。已有网页可直接[嵌入盘面](docs/output.md#嵌入自己的网页)，使用同一份 JSON。
 
 ### 其他入口
 
@@ -88,12 +88,12 @@ data = output.for_ai(chart)
 - **时区和范围。** 所有 `cast` 和 `calendar.at` 接受带时区的 ISO 8601 字符串、Unix 毫秒或对应语言的日期对象。Python `datetime` 须带时区。换算到 UTC+8 后，支持 1900-01-01 00:00 至 2100-12-31 23:00 之前。大六壬使用经度时限 1900-01-02 至 2100-12-29。时间精度到秒，节令按内置表取到分。
 - **换日和换年。** 民用农历日期在零点变更。日柱、紫微和小六壬的起盘日按 23 点换日。紫微以农历年定生年，四柱以立春定年。接近交节时，取整方式可能影响结果。例如 PB 表中 2026 年夏至为 16:24，[香港天文台六月月历](https://www.hko.gov.hk/tc/gts/astron2026/files/2026cal06.pdf)列 16:25。
 - **取数。** 梅花与小六壬报数须为三个正整数，每个不超过 `9007199254740991`。六爻依次给出六个 6、7、8、9，最先所得的一爻在图的最下方。
-- **边界。** 每门按文档所列的一套规则复算。盘面只描述给定条件下的结果，不给出评分、应期或吉凶断语。AI 导出不包含问题原文和经度，仍可能带有出生时间与性别。
-- **版本。** `pbengine.chart.v1` 是 AI 数据格式。四个新增模块的排法版本从 `1.0.0` 起，原三门沿用 `algorithmVersion` 或 `ALGORITHM_VERSION` 的 `0.1.0`。JavaScript 包名为 `@pblossom/engine`。Python 保留 `from pblossom import meihua`，与旧 `pblossom-core` 使用不同虚拟环境以免模块重名。
+- **边界。** 大六壬的涉害取法默认沿用 PB，也可[按《大六壬探原》复算](docs/output.md#复算时的差异)。盘面只描述给定条件下的结果，不给出评分、应期或吉凶断语。AI 导出不包含问题原文和经度，仍可能带有出生时间与性别。
+- **版本。** `pbengine.chart.v1` 是 AI 数据格式。四个新增模块的排法版本从 `1.0.0` 起，大六壬数据为 `0.1.1`，梅花和小六壬仍为 `0.1.0`。JavaScript 包名为 `@pblossom/engine`。Python 保留 `from pblossom import meihua`，与旧 `pblossom-core` 使用不同虚拟环境以免模块重名。
 
 ## 验证
 
-在仓库根目录用 Node.js、Python 与 uv 运行。跨语言检查比较七门的文字盘、SVG 和 AI 数据，以及除梅花外六门的完整字段。梅花原接口保留各自的展示字段。各门的[固定例盘](fixtures/)另外核对规则。
+在仓库根目录用 Node.js、Python 与 uv 运行。跨语言检查比较七门的文字盘、网页中的数据和 AI 数据，以及除梅花外六门的完整字段。梅花原接口保留各自的展示字段。各门的[固定例盘](fixtures/)另外核对规则。
 
 ```sh
 npm test

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from xml.etree import ElementTree
+import re
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "python/src"))
@@ -30,17 +30,21 @@ CASES = [
     ("2026-06-21T16:23:59.999+08:00", [1, 3, 1]),
     ("2026-06-21T16:24:00+08:00", [3, 2, 2]),
     (-32400000.5, [8, 4, 6]),
+    ("2057-09-27T23:00:00+08:00", [3, 2, 1]),
+    ("2024-01-13T12:00:00+08:00", [1, 2, 3]),
     ("1900-01-01T00:00:00+08:00", [1, 8, 4]),
     ("2100-12-31T22:59:59.999+08:00", [8, 6, 1]),
 ]
 
 SCRIPT = """
 const e = require('.')
+const { html } = require('@pblossom/engine/page')
 const cases = JSON.parse(require('node:fs').readFileSync(0, 'utf8'))
 for (const { at, numbers, gender, lines, longitude } of cases) {
   const charts = {
     meihua: e.meihua.cast(numbers, at),
     liuren: e.liuren.cast(at, { longitude }),
+    tanyuan: e.liuren.cast(at, { sheHai: "tanyuan" }),
     manual: e.liuren.cast(at, { hourBranch: '卯', monthGeneral: '戌', nobleMode: 'night' }),
     xiaoliuren: e.xiaoliuren.cast(at),
     reported: e.xiaoliuren.cast(at, { numbers }),
@@ -52,7 +56,7 @@ for (const { at, numbers, gender, lines, longitude } of cases) {
   }
   const result = { calendar: e.calendar.at(at), ganzhiText: charts.meihua.ganzhiText }
   for (const [name, chart] of Object.entries(charts)) {
-    result[name] = { ai: e.output.forAI(chart), text: e.output.text(chart), svg: e.output.svg(chart) }
+    result[name] = { ai: e.output.forAI(chart), text: e.output.text(chart), web: JSON.parse(html(chart).split('id="chart">')[1].split('</script>')[0]) }
     // Meihua keeps different legacy presentation fields on the two platforms.
     if (name !== 'meihua') result[name].raw = chart
   }
@@ -93,6 +97,7 @@ def main():
         charts = {
             "meihua": meihua.cast(n, at),
             "liuren": liuren.cast(at, longitude=case["longitude"]),
+            "tanyuan": liuren.cast(at, she_hai="tanyuan"),
             "manual": liuren.cast(at, hour_branch="卯", month_general="戌", noble_mode="night"),
             "xiaoliuren": xiaoliuren.cast(at),
             "reported": xiaoliuren.cast(at, numbers=n),
@@ -104,14 +109,14 @@ def main():
         }
         py = {"calendar": calendar.at(at), "ganzhiText": charts["meihua"]["ganzhiText"]}
         for name, chart in charts.items():
-            data = {"ai": output.for_ai(chart), "text": output.text(chart), "svg": output.svg(chart)}
-            ElementTree.fromstring(data["svg"])
+            web = json.loads(re.search(r'id="chart">(.+?)</script>', output.html(chart), re.S).group(1))
+            data = {"ai": output.for_ai(chart), "text": output.text(chart), "web": web}
             if name != "meihua":
                 data["raw"] = chart
             py[name] = data
             total += 1
         compare(py, json.loads(record), str(at))
-    print(f"{len(cases)} instants, {total} charts passed: calendar, raw fields, AI, text and SVG")
+    print(f"{len(cases)} instants, {total} charts passed: calendar, raw fields, AI, text and interactive page data")
 
 
 if __name__ == "__main__":

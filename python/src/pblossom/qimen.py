@@ -133,11 +133,11 @@ def cast(at: Instant) -> dict:
         "rules": {
             "zone": "UTC+8", "year": "立春", "month": "十二节·按分", "day": "23:00",
             "school": "时家转盘", "ju": "拆补法，按交节分钟换气，按日符头定元",
-            "center": "中五寄坤二，天禽随天芮", "void": "时旬", "horse": "时支驿马",
+            "center": "中五寄坤二，天禽随天芮。旬首在五时值使从五起数，落五才寄二", "void": "时旬", "horse": "时支驿马",
         },
         "solarTerm": solar_term, "termStart": term_start, "yuan": yuan, "fuTou": fu_tou,
         "dun": "阳遁" if step == 1 else "阴遁", "ju": ju,
-        "xunShou": xun_shou, "hiddenStem": hidden_stem, "xunPalace": xun_palace,
+        "xunShou": xun_shou, "hiddenStem": hidden_stem, "xunPalace": xun_palace, "doorSteps": offset,
         "zhiFu": zhi_fu, "zhiShi": zhi_shi, "pillarVoids": pillar_voids, "voidBranches": void_branches,
         "horse": horse, "palaces": _rotate(earth, step, xun_palace, zhi_fu, zhi_shi, void_branches, horse),
     }

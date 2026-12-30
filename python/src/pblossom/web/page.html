@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PBEngine · 排盘</title>
+<style>
+/* BOARD */
+body{margin:0 auto;padding:24px 16px;max-width:940px;background:#faf8f2;color:#282620;font:16px/1.6 system-ui,sans-serif}
+@media(prefers-color-scheme:dark){body{background:#201f1c;color:#f3f0e9}}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 18px}
+h1{margin:0;font:26px/1.5 "Songti SC",serif}time{font-size:14px;font-variant-numeric:tabular-nums}
+footer{margin-top:20px;font-size:14px}
+</style>
+<header><h1></h1><time></time></header>
+<main><noscript>请允许本地脚本以查看盘面。</noscript></main>
+<footer></footer>
+<script type="application/json" id="chart">__PB_DATA__</script>
+<script>/* SCRIPT */</script>
+<script>
+const {data,selected} = JSON.parse(document.getElementById('chart').textContent)
+document.querySelector('h1').textContent = PBEngineWeb.names[data.method]
+document.querySelector('time').textContent = data.time.slice(0,19).replace('T',' ') + ' UTC+8'
+document.querySelector('footer').textContent = 'PBEngine · 排法 ' + data.version + ' · ' + data.rules.day + ' 换日'
+PBEngineWeb.mount(document.querySelector('main'), data, {selected})
+</script>
+</html>

@@ -5,12 +5,36 @@
 | 用途 | JavaScript | Python | 结果 |
 | --- | --- | --- | --- |
 | 给人读 | `output.text(chart)` | `output.text(chart)` | 中文纯文本 |
-| 绘制或保存 | `output.svg(chart)` | `output.svg(chart)` | UTF-8 静态 SVG 字符串，宽 1200，比例随方法变化 |
+| 保存网页 | `require('@pblossom/engine/page').html(chart)` | `output.html(chart)` | 自带样式、脚本和排盘数据的 HTML 字符串，离线可用 |
 | 给 AI 或程序 | `output.forAI(chart)` | `output.for_ai(chart)` | 可直接转成 JSON 的独立对象 |
 
-三种接口的输入都是原始排盘结果。精简过的 AI 数据不用于重新渲染或充当备份。要复算，请另外保存原始输入、软件版本和完整盘面。
+三种接口都接收原始排盘结果。网页组件另可直接使用完整的 `pbengine.chart.v1` 数据，如[紫微十二宫](ziwei.json)和[奇门九宫](qimen.json)。如需重新计算，请另外保存原始输入、软件版本和完整盘面。
 
-可以直接对照[紫微本命盘](ziwei.svg)与[十二宫数据](ziwei.json)，或[奇门九宫盘](qimen.svg)与[九宫数据](qimen.json)。每一对都来自同一次排盘。
+## 嵌入自己的网页
+
+页面准备一个空的 `<div id="pan"></div>`。在支持导入 CSS 的打包工具中加载组件，把从 JavaScript 或 Python 得到的 `data` 交给它。也可以直接加载包里的 `board.css` 和 `board.js`，通过全局的 `PBEngineWeb` 调用。
+
+```js
+import web from '@pblossom/engine/web'
+import '@pblossom/engine/web.css'
+
+const panel = web.mount(document.querySelector('#pan'), data, {
+  onSelect(key, part) {
+    // 首次选宫和每次切换都会触发。示例只在本地显示当前宫名。
+    console.log(key, part.target.name)
+  }
+})
+const current = panel.focus()
+```
+
+- `mount` 支持七门。紫微和奇门可以点宫或按方向键移动。默认选命宫或值符所在宫。可传 `selected` 指定初始宫位，紫微用地支如 `'午'`，奇门用数字如 `8`。另传 `details` 容器可把详情放在旁边。其他五门直接展示全盘，`panel.focus()` 返回 `null`。
+- `web.focus(data, key)` 不需要浏览器。紫微返回本宫、对宫、三合两宫与相关四化，奇门返回选中的一宫和局、旬首、值符、值使等依据。结果为 `pbengine.focus.v1`，可直接交给局部问答，不可用于重建全盘。省略了准确时刻和性别，干支和大限等仍可能透露个人信息。
+
+## 复算时的差异
+
+- 大六壬默认 `sheHai: 'pb'`，Python 用 `she_hai="pb"`。涉害时不计起点，只数上神受克。选 `tanyuan` 则计起点，按上下贼克方向分别计数。北京时间 2024 年 1 月 13 日 12:00，分别得寅酉辰和子未寅。新版先按上神去重再判课体，旧盘缺少取法字段时按 PB 读取。对照[《大六壬探原》原表](https://upload.wikimedia.org/wikipedia/commons/7/73/NLC416-12jh005312-44906_大六壬探原.pdf#page=60)时，探原取法有两处中传或末传与所见版本不同。保留按盘顺推的结果，未强行改表。
+- 奇门若旬首在中五，值使从五起数，落五才寄二。比较不同工具时先对照[值使的起算位置](qimen.md)。
+- `warning` 是可选字段。八字在换月当分钟、奇门在换气当分钟会提示历表精度。按 23 点换日，2057 年 9 月 27 日 23:00 到 10 月 27 日 23:00 前的紫微和小六壬会提示农历分歧。PB 取 9 月 29 日为九月初一，[香港天文台年表](https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2057.pdf)取 9 月 28 日。天文台把这次新月列入[可能有一天差异的日期](https://www.hko.gov.hk/tc/gts/time/conversion.htm)。
 
 ## 先读哪几个字段
 
@@ -56,4 +80,4 @@ payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 ## 传给别人之前
 
-引擎和离线示例都不会发送数据。AI 导出只选取排盘字段，省略备注、问题原文、精确经度、校正后钟面、样式和人读报告。数据仍可能含出生时刻、性别和报数，分享前请先核对。旧大六壬和小六壬的文字报告可能含原始问题，大六壬文字也可能含经度。图片会标示排盘时刻。
+引擎和离线示例都不会发送数据。AI 导出只选取排盘字段，省略备注、问题原文、精确经度、校正后钟面、样式和人读报告。数据仍可能含出生时刻、性别和报数，分享前请先核对。旧大六壬和小六壬的文字报告可能含原始问题，大六壬文字也可能含经度。保存的网页中有完整的 AI 数据，即使当时只点开了一宫。

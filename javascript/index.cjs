@@ -36,7 +36,7 @@ function castMeihua(numbers, at, { question = '' } = {}) {
 }
 
 function castLiuren(at, {
-  question = '', longitude = null, monthGeneral, hourBranch, nobleMode,
+  question = '', longitude = null, monthGeneral, hourBranch, nobleMode, sheHai = 'pb',
 } = {}) {
   if (longitude != null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180)) {
     throw new RangeError('longitude 须在 -180 至 180 之间')
@@ -46,7 +46,7 @@ function castLiuren(at, {
   if (nobleMode != null && !['day', 'night'].includes(nobleMode)) throw new RangeError('贵人模式须为 day 或 night')
   const wall = toBeijingWall(at, longitude)
   return liurenUtils.performLiuren({
-    ...clockFields(wall), longitude, question, overrides: { monthGeneral, hourBranch, nobleMode },
+    ...clockFields(wall), longitude, question, overrides: { monthGeneral, hourBranch, nobleMode, sheHai },
   })
 }
 

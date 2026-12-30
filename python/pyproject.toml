@@ -7,8 +7,8 @@ module-name = ["pbengine", "pblossom"]
 
 [project]
 name = "pbengine"
-version = "0.3.0.dev1"
-description = "PBEngine 北京时间历法与七门离线排盘，支持 SVG、文字和 JSON"
+version = "0.3.0.dev2"
+description = "PBEngine 北京时间历法与七门离线排盘，支持交互网页、文字和 JSON"
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []

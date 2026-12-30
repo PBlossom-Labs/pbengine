@@ -194,28 +194,30 @@ function buildFourLessons(dayGz, skyByEarth) {
 
 // ── Three Transmissions ───────────────────────────────────────────────────────
 
-// 涉害：从发用之神所临的地盘往前数到它的本家，起点和本家都不算，只数中间各位；
-// 每位的地支和寄在该位的天干，凡克这个神的（受克）各算一重，重数多者为深（《六壬大全》卷七
-// “辰加寅只算卯一重，未计辰中乙”；《袖中金》“以受克神往前数至本位止，遇地所克深多者”）。
+// PB 参考《六壬大全》卷七甲午例，不计起点，沿用数上神受克的旧口径。
+// 《大六壬探原》卷上推演篇计起点，上克下数上神所克，下贼上数上神受克。
+// 两法都不计本家，地支和寄干分别计。
 const STEMS_AT_BRANCH = {}
 Object.keys(GAN_HOME).forEach((g) => { (STEMS_AT_BRANCH[GAN_HOME[g]] = STEMS_AT_BRANCH[GAN_HOME[g]] || []).push(g) })
 
-function harmDepth(course) {
+function harmDepth(course, sheHai) {
   const start = ZHI.indexOf(course.lower)
-  const home = ZHI.indexOf(course.upper)
+  const distance = (ZHI.indexOf(course.upper) - start + 12) % 12
   const upperEl = WUXING[course.upper]
-  const hit = (el) => KE[el] === upperEl
+  const includeStart = sheHai === 'tanyuan'
+  const upperAttacks = includeStart && course.relation === '上克下'
+  const hit = (el) => upperAttacks ? KE[upperEl] === el : KE[el] === upperEl
   let total = 0
-  for (let k = (start + 1) % 12; k !== home; k = (k + 1) % 12) {
-    const earth = ZHI[k]
+  for (let step = includeStart ? 0 : 1; step < distance; step++) {
+    const earth = zhiAt(start + step)
     if (hit(WUXING[earth])) total += 1
     ;(STEMS_AT_BRANCH[earth] || []).forEach((g) => { if (hit(WUXING[g])) total += 1 })
   }
   return total
 }
 
-function selectByShehai(candidates, relationName, dayIsYang) {
-  const depths = candidates.map(c => ({ c, depth: harmDepth(c) }))
+function selectByShehai(candidates, sheHai, dayIsYang) {
+  const depths = candidates.map(c => ({ c, depth: harmDepth(c, sheHai) }))
   const maxDepth = Math.max(...depths.map(x => x.depth))
   let pool = depths.filter(x => x.depth === maxDepth).map(x => x.c)
   const meng = pool.filter(c => MENG[c.lower])
@@ -230,15 +232,17 @@ function selectByShehai(candidates, relationName, dayIsYang) {
   return (preferred.length ? preferred[0] : pool[0]).upper
 }
 
-function selectInitial(candidates, dayIsYang, relationName) {
-  if (candidates.length === 1) return { initial: candidates[0].upper, extra: null }
+function selectInitial(candidates, dayIsYang, sheHai) {
+  // 先分贼克，再按上神数候选。四课原位保留，深浅相等时仍按干支先后取用。
+  const distinct = new Set(candidates.map(c => c.upper))
+  if (distinct.size === 1) return { initial: candidates[0].upper, extra: null }
   const matched = candidates.filter(c => Boolean(YANG[c.upper]) === dayIsYang)
-  if (matched.length === 1) return { initial: matched[0].upper, extra: '比用' }
+  if (new Set(matched.map(c => c.upper)).size === 1) return { initial: matched[0].upper, extra: '比用' }
   const pool = matched.length ? matched : candidates
-  return { initial: selectByShehai(pool, relationName, dayIsYang), extra: '涉害' }
+  return { initial: selectByShehai(pool, sheHai, dayIsYang), extra: '涉害' }
 }
 
-function buildThreeTransmissions(dayGz, lessons, skyByEarth, hiddenStems) {
+function buildThreeTransmissions(dayGz, lessons, skyByEarth, hiddenStems, sheHai) {
   const dg = dayGz[0], db = dayGz[1], dayIsYang = Boolean(YANG[dg])
   const courseTypes = []
   const fuyin = ZHI.every(z => skyByEarth[z] === z)
@@ -252,10 +256,10 @@ function buildThreeTransmissions(dayGz, lessons, skyByEarth, hiddenStems) {
     const beike = lessons.filter(c => c.relation === '下贼上')
     const yuanshou = lessons.filter(c => c.relation === '上克下')
     if (beike.length) {
-      const r = selectInitial(beike, dayIsYang, '下贼上')
+      const r = selectInitial(beike, dayIsYang, sheHai)
       initial = r.initial; if (r.extra) courseTypes.push(r.extra)
     } else if (yuanshou.length) {
-      const r = selectInitial(yuanshou, dayIsYang, '上克下')
+      const r = selectInitial(yuanshou, dayIsYang, sheHai)
       initial = r.initial; if (r.extra) courseTypes.push(r.extra)
     } else {
       initial = dayIsYang ? GAN_HOME[dg] : db
@@ -272,12 +276,12 @@ function buildThreeTransmissions(dayGz, lessons, skyByEarth, hiddenStems) {
     const beike = lessons.filter(c => c.relation === '下贼上')
     const yuanshou = lessons.filter(c => c.relation === '上克下')
     if (beike.length) {
-      const r = selectInitial(beike, dayIsYang, '下贼上')
+      const r = selectInitial(beike, dayIsYang, sheHai)
       initial = r.initial; if (r.extra) courseTypes.push(r.extra)
       middle = CHONG[initial]
       final = CHONG[middle]
     } else if (yuanshou.length) {
-      const r = selectInitial(yuanshou, dayIsYang, '上克下')
+      const r = selectInitial(yuanshou, dayIsYang, sheHai)
       initial = r.initial; if (r.extra) courseTypes.push(r.extra)
       middle = CHONG[initial]
       final = CHONG[middle]
@@ -292,11 +296,11 @@ function buildThreeTransmissions(dayGz, lessons, skyByEarth, hiddenStems) {
     const yuanshou = lessons.filter(c => c.relation === '上克下')
     if (beike.length) {
       courseTypes.push('重审课')
-      const r = selectInitial(beike, dayIsYang, '下贼上')
+      const r = selectInitial(beike, dayIsYang, sheHai)
       initial = r.initial; if (r.extra) courseTypes.push(r.extra)
     } else if (yuanshou.length) {
       courseTypes.push('元首课')
-      const r = selectInitial(yuanshou, dayIsYang, '上克下')
+      const r = selectInitial(yuanshou, dayIsYang, sheHai)
       initial = r.initial; if (r.extra) courseTypes.push(r.extra)
     } else if (GAN_HOME[dg] === db) {
       // 干支同位（甲寅、庚申、丁未、己未、癸丑）四课只有两课，无克时取八专，先于遥克：
@@ -313,11 +317,11 @@ function buildThreeTransmissions(dayGz, lessons, skyByEarth, hiddenStems) {
         courseTypes.push('遥克课')
         if (hushi.length) {
           courseTypes.push('蒿矢')
-          const r = selectInitial(hushi, dayIsYang, '上克下')
+          const r = selectInitial(hushi, dayIsYang, sheHai)
           initial = r.initial; if (r.extra) courseTypes.push(r.extra)
         } else {
           courseTypes.push('弹射')
-          const r = selectInitial(haoshi, dayIsYang, '下贼上')
+          const r = selectInitial(haoshi, dayIsYang, sheHai)
           initial = r.initial; if (r.extra) courseTypes.push(r.extra)
         }
       } else {
@@ -413,6 +417,7 @@ function buildReport(data) {
     `干支：${cal.ganzhi}`,
     `月将：${lr.monthGeneral}将${mark(lr.monthGeneralOverridden)}　占时：${lr.hourBranch}时${mark(lr.hourBranchOverridden)}　贵人：${lr.nobleMode} ${lr.nobleBranch}，落地盘 ${lr.nobleEarth}${mark(lr.nobleModeOverridden)}`,
     `旬空：${lr.xun}旬，${lr.emptyBranches}空`,
+    lr.sheHai === 'tanyuan' ? '涉害取法：《大六壬探原》（计起点，按贼克方向数）' : '涉害取法：PB（不计起点，只数上神受克）',
     `课体：${lr.courseTypes.length ? lr.courseTypes.join('、') : '未识别'}`,
     `天地盘：${plateLine}`,
     `四课：${lessonLine}`,
@@ -425,6 +430,8 @@ function buildReport(data) {
 
 function performLiuren(params) {
   const { dateStr, timeStr, question, longitude, overrides = {} } = params
+  const { sheHai = 'pb' } = overrides
+  if (!['pb', 'tanyuan'].includes(sheHai)) throw new RangeError('涉害取法须为 pb 或 tanyuan')
   // dateStr: 'YYYY-MM-DD', timeStr: 'HH:MM[:SS]'
   const [yr, mo, dy] = dateStr.split('-').map(Number)
   const [hr, mi, se = 0] = timeStr.split(':').map(Number)
@@ -456,7 +463,7 @@ function performLiuren(params) {
   const xun = getXun(dayGz)
   const { plate, skyByEarth, earthBySky } = buildPlate(monthGeneral, hourBranch)
   const fourLessons = buildFourLessons(dayGz, skyByEarth)
-  const { transmissions, courseTypes } = buildThreeTransmissions(dayGz, fourLessons, skyByEarth, hiddenStems)
+  const { transmissions, courseTypes } = buildThreeTransmissions(dayGz, fourLessons, skyByEarth, hiddenStems, sheHai)
   const { generals, mode, nobleBranch, nobleEarth, generalsBySky } = buildTwelveGenerals(dayGz[0], hourBranch, skyByEarth, overrides.nobleMode || null)
 
   // Attach generals and earth to lessons and transmissions
@@ -484,6 +491,7 @@ function performLiuren(params) {
       ganzhi: ganzhiStr,
     },
     liuren: {
+      sheHai,
       monthGeneral,
       monthGeneralOverridden: Boolean(overrides.monthGeneral),
       hourBranch,

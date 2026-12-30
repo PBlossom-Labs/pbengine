@@ -114,7 +114,8 @@ function cast(at) {
   const hourStem = pillars.hour[0]
   const starTarget = earth.indexOf(hourStem === '甲' ? hiddenStem : hourStem)
   // 旬首在五时，死门仍从五起数，抵达目标宫后再处理寄宫。
-  const doorTarget = fly(xunPalace, step * GAN.indexOf(hourStem))
+  const doorSteps = GAN.indexOf(hourStem)
+  const doorTarget = fly(xunPalace, step * doorSteps)
   const zhiFu = { name: STARS[xunPalace], rawPalace: starTarget, palace: host(starTarget) }
   const zhiShi = { name: DOORS[host(xunPalace)], rawPalace: doorTarget, palace: host(doorTarget) }
   const pillarVoids = Object.fromEntries(Object.entries(pillars).map(([key, value]) => [key, voidsOf(value)]))
@@ -125,10 +126,10 @@ function cast(at) {
     rules: {
       zone: 'UTC+8', year: '立春', month: '十二节·按分', day: '23:00',
       school: '时家转盘', ju: '拆补法，按交节分钟换气，按日符头定元',
-      center: '中五寄坤二，天禽随天芮', void: '时旬', horse: '时支驿马',
+      center: '中五寄坤二，天禽随天芮。旬首在五时值使从五起数，落五才寄二', void: '时旬', horse: '时支驿马',
     },
     solarTerm, termStart, yuan, fuTou, dun: step === 1 ? '阳遁' : '阴遁', ju,
-    xunShou, hiddenStem, xunPalace, zhiFu, zhiShi, pillarVoids, voidBranches, horse,
+    xunShou, hiddenStem, xunPalace, doorSteps, zhiFu, zhiShi, pillarVoids, voidBranches, horse,
     palaces: rotate(earth, step, xunPalace, zhiFu, zhiShi, voidBranches, horse),
   }
   return { ...chart, reportText: report(chart) }

@@ -1,7 +1,7 @@
 import json
 from copy import deepcopy
 import unittest
-from xml.etree import ElementTree
+import re
 
 from pbengine import bazi, calendar, liuren, liuyao, meihua, output, qimen, xiaoliuren, ziwei
 from pbengine.output import for_ai
@@ -46,15 +46,15 @@ class OutputTest(unittest.TestCase):
                 serialized = json.dumps(data, ensure_ascii=False, allow_nan=False)
                 self.assertEqual(json.loads(serialized), data)
                 self.assertNotRegex(serialized, "只留在原记录|question|reportText|longitude|trueSolarTime")
-                image = output.svg(c)
-                self.assertNotRegex(image, "只留在原记录|<script|href=|None|undefined|NaN")
-                svg = ElementTree.fromstring(image)
-                self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
+                page = output.html(c)
+                self.assertNotRegex(page, "只留在原记录|<img|<svg|<canvas|href=")
+                record = json.loads(re.search(r'id="chart">(.+?)</script>', page, re.S).group(1))
+                self.assertEqual(record, {"data": data, "selected": None})
                 self.assertIn("12:00:55", output.text(c))
                 self.assertEqual(original, c)
                 annotate(c)
                 self.assertEqual(data, for_ai(c))
-                self.assertEqual(image, output.svg(c))
+                self.assertEqual(page, output.html(c))
                 self.assertEqual(serialized, json.dumps(data, ensure_ascii=False))
         with self.assertRaises(ValueError):
             for_ai({})
@@ -84,17 +84,13 @@ class OutputTest(unittest.TestCase):
         data = for_ai(z)
         data["palaces"][0]["minorAges"].pop()
         self.assertEqual(len(z["palaces"][0]["minorAges"]), 10)
-        z["palaces"][0]["name"] = "<script>&\x00"
-        svg = output.svg(z)
-        self.assertIn("&lt;script&gt;&amp;</text>", svg)
-        ElementTree.fromstring(svg)
+        z["palaces"][0]["name"] = "</script><img src=x>"
+        self.assertNotIn(z["palaces"][0]["name"], output.html(z))
         q = qimen.cast(AT)
         cell = for_ai(q)["palaces"][7]
         self.assertEqual([cell[k] for k in ("heavenOrigin", "star", "starGuest", "heavenGuest")], [2, "天芮", "天禽", "己"])
-        self.assertIn("天芮 天禽", output.svg(q))
         m = meihua.cast([6, 1, 3], AT)
         self.assertIn("体互离用互兑", output.text(m))
-        self.assertIn("体互 离　用互 兑", output.svg(m))
         self.assertEqual(xiaoliuren.cast(AT)["solar"], "2026-01-01 12:00")
         for invalid in (["12", 3, 4], [2**53, 3, 4], [1.5, 1, 2], [True, 3, 4]):
             with self.assertRaises(ValueError):

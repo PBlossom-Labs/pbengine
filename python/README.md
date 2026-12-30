@@ -1,47 +1,74 @@
-# PBEngine · Python
+# PBEngine for Python
 
-在本地查历法、排紫微斗数、奇门遁甲、八字、六爻、梅花、大六壬和小六壬。运行时只使用 Python 标准库，不联网。
+用 Python 标准库查中国历法、排七种传统术数盘。结果可以直接在终端里读，也可以保存成一份能点选宫位的离线网页。生成和查看都不需要 Node.js。
 
-## 快速开始
+[中文首页](https://github.com/PBlossom-Labs/pbengine) · [English guide](https://github.com/PBlossom-Labs/pbengine/blob/main/README.en.md#python) · [七门示例](https://github.com/PBlossom-Labs/pbengine/blob/main/docs/calls.md#python)
 
-使用 Python 3.11 或更高版本。本页对应 0.3 开发版，在虚拟环境中从本目录运行 `uv pip install .` 即可安装本地版本。
+## 安装
+
+以下示例使用仓库中的 0.3 开发版。准备好 Git、Python 3.11 或更高版本和 uv，在新目录里运行。
+
+```sh
+git clone https://github.com/PBlossom-Labs/pbengine.git
+cd pbengine
+uv venv
+uv pip install ./python
+```
+
+已经在仓库的 `python` 目录里时，用 `uv pip install .`。旧的 `from pblossom import meihua` 仍可使用，请把 `pblossom-core` 装在另一个虚拟环境里，以免导入重名模块。
+
+## 保存一张紫微盘
+
+将这段代码存为仓库根目录下的 `chart.py`，用 `uv run python chart.py` 运行。它会在当前目录新建 `ziwei.html`，遇到同名文件时停止，保留原文件。
 
 ```python
-import json
-from pathlib import Path
-from pbengine import calendar, ziwei, qimen, bazi, liuyao, meihua, liuren, xiaoliuren, output
+from pbengine import output, ziwei
 
 birth = "2000-08-16T04:00:00+08:00"
 chart = ziwei.cast(birth, gender="female")
-print(chart["lifePalace"], chart["bureau"]["name"])  # 午 木三局
-print(output.text(chart))
-Path("ziwei.html").write_text(output.html(chart), encoding="utf-8")
-data = output.for_ai(chart)
-print(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
 
-at = "2026-10-25T14:30:00+08:00"
-print(calendar.at(at)["lunar"])  # 九月十六
-print(qimen.cast(at)["zhiFu"])
-print(bazi.cast(birth, gender="female")["luck"]["start"])
-print(liuyao.cast([9, 7, 9, 6, 7, 6], at)["movingLines"])  # [1, 3, 4, 6]
-print([c["name"] for c in meihua.cast([1, 2, 3], at)["cards"]])  # 天泽履、乾为天、风火家人
-print([t["branch"] for t in liuren.cast(at)["liuren"]["threeTransmissions"]])  # 子、申、辰
-print(xiaoliuren.cast(at)["palace"]["name"])  # 大安
-print(xiaoliuren.cast(at, numbers=[1, 2, 3])["palace"]["name"])  # 赤口
+print(chart["lifePalace"], chart["bureau"]["name"])
+with open("ziwei.html", "x", encoding="utf-8") as page:
+    page.write(output.html(chart))
 ```
 
-## 时间与参数
+终端会打印 `午 木三局`。打开网页，在上排找到命宫。点选任意一宫，页面会标出对宫与两个三合宫。
 
-- `calendar.at` 和所有 `cast` 接受带时区的 ISO 8601 时间、带时区的 `datetime` 或 Unix 毫秒数。按 UTC+8 计算，支持 1900-01-01 至 2100-12-31 23 时之前。旧 `calendar.get_calendar_info` 仍将数字视为北京时间钟面值。
-- 日柱在 23 点进入次日，节令表取到分钟。紫微本命用农历年，闰月十六起按次月安星。四柱用立春换年，交节换月。奇门采用时家转盘拆补法，中五寄坤二。
-- 紫微的 `gender` 必填，取 `"male"` 或 `"female"`。八字省略性别时只排四柱，`luck` 为 `None`。
-- 六爻依投掷顺序从初爻填到上爻，六、九为动爻。梅花和小六壬报数各接受三个 1 至 9007199254740991 的整数。
-- 大六壬可用 `longitude` 校正真太阳时，经度校正限 1900-01-02 至 2100-12-29。`month_general`、`hour_branch`、`noble_mode` 分别手选月将、占时和昼夜贵人。涉害默认用 `she_hai="pb"`，可传 `she_hai="tanyuan"` 依《大六壬探原》计数。
-- 梅花、大六壬、小六壬可以传入 `question`。给 AI 的字典按 `pbengine.chart.v1` 输出，不含原始问题和经度，仍可能含出生时刻和性别。文字报告可能包含备注。
-- 历法和排盘提供复算数据，不推断现实事件。兼容旧导入 `from pblossom import meihua`。请勿与 `pblossom-core` 安装到同一环境。
+## 读取盘面
 
-`output.html(chart)` 将同一份盘面数据、样式和交互脚本放入一个离线网页。双击打开可以选宫，运行 Python 时无须安装 Node.js。文件含排盘时刻与参数，分享前请先核对。
+接着使用上面的 `chart`。下面的代码取出命宫的主星，再列出三方四正中的另外三宫。
 
-## 测试
+```python
+part = output.focus(chart, chart["lifePalace"])
+print(part["target"]["majorStars"])
+print(part["opposite"]["name"])
+print([p["name"] for p in part["trine"]])
+```
 
-在本仓库 Python 目录运行 `PYTHONPATH=src uv run python -m unittest discover -s tests`。测试会读取仓库里的例盘。
+```text
+['紫微']
+迁移
+['官禄', '财帛']
+```
+
+- **纯文字**　`output.text(chart)` 返回中文报告，可能含有问事或备注。
+- **全盘**　`output.for_ai(chart)` 返回可序列化的字典，保留盘面与取法，去掉原问和经度。出生时刻和性别仍可能在其中。
+- **局部**　`output.focus(chart, key)` 支持紫微和奇门。紫微用地支，奇门用 1 至 9 的宫数。追问其他宫位时，仍从原盘取数。
+
+## 换一种排法
+
+各模块都用 `cast` 排盘。只查历法时用 `calendar.at`。两者接受带时区的 ISO 8601 字符串、带时区的 `datetime` 或 Unix 毫秒数。旧接口 `calendar.get_calendar_info` 仍把数字视为北京时间钟面值。
+
+| 方法 | 除时间外的输入 |
+| --- | --- |
+| 紫微斗数 | `gender` 必填，取 `"male"` 或 `"female"` |
+| 八字 | 省略 `gender` 时只排四柱，`luck` 为 `None` |
+| 奇门遁甲 | 无须额外输入，按时家转盘拆补法排九宫 |
+| 六爻纳甲 | 自下而上给出六个爻值，6、9 为动爻，7、8 为静爻 |
+| 梅花 | 三个正整数 |
+| 大六壬 | 可传经度、月将、占时、贵人或涉害取法 |
+| 小六壬 | 默认用农历月日时，也可传三个正整数 |
+
+结果只含排盘数据和计算依据。分享前请核对其中的个人信息，复算时保留原始参数和版本。
+
+[历法边界与取法](https://github.com/PBlossom-Labs/pbengine/blob/main/docs/output.md#复算时的差异) · [开发与验收](https://github.com/PBlossom-Labs/pbengine/blob/main/STANDARD.md)

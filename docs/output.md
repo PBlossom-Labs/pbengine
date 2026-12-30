@@ -58,6 +58,9 @@ console.log(followUp.target.majorStars) // ['武曲', '破军']
 
 ## 复算时的差异
 
+- 时间按 UTC+8 计算。从 1900-01-01 00:00 起，到 2100-12-31 23:00 之前。大六壬经度校时限 1900-01-02 至 2100-12-29。所有 `cast` 与 `calendar.at` 均接受含时区偏移的 ISO 8601 字符串、Unix 毫秒数、JavaScript `Date` 或带时区的 Python `datetime`。
+- 民用农历在零点换日，日柱、紫微、小六壬在 23 点换日。紫微遇闰月自十六起按次月安星。梅花、小六壬报数各取三个 1 至 9007199254740991 的整数。
+- 大六壬用 `longitude` 校正真太阳时。手选月将、占时和昼夜贵人时，JavaScript 使用 `monthGeneral`、`hourBranch`、`nobleMode`，Python 对应用 `month_general`、`hour_branch`、`noble_mode`。
 - 输入保留到秒，节令表只到分。交节附近，取整方式可能影响结果。例如 PB 表中 2026 年夏至为 16:24，[香港天文台六月月历](https://www.hko.gov.hk/tc/gts/astron2026/files/2026cal06.pdf)列 16:25。
 - 此开发版中紫微、奇门、八字和六爻的排法版本均为 `1.0.0`，大六壬为 `0.1.1`，梅花和小六壬为 `0.1.0`。
 - 大六壬默认 `sheHai: 'pb'`，Python 用 `she_hai="pb"`。涉害时不计起点，只数上神受克。选 `tanyuan` 则计起点，按上下贼克方向分别计数。北京时间 2024 年 1 月 13 日 12:00，分别得寅酉辰和子未寅。新版先按上神去重再判课体，旧盘缺少取法字段时按 PB 读取。对照[《大六壬探原》原表](https://upload.wikimedia.org/wikipedia/commons/7/73/NLC416-12jh005312-44906_大六壬探原.pdf#page=60)时，探原取法有两处中传或末传与所见版本不同。保留按盘顺推的结果，未强行改表。

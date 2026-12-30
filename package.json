@@ -1,19 +1,38 @@
 {
   "name": "@pblossom/engine",
-  "version": "0.3.0-dev.3",
+  "version": "0.3.0-dev.4",
   "algorithmVersion": "0.1.0",
   "license": "MIT",
   "homepage": "https://pblossom.art/",
   "main": "./javascript/index.cjs",
   "exports": {
     ".": {
-      "import": "./javascript/index.mjs",
-      "require": "./javascript/index.cjs",
+      "import": {
+        "types": "./javascript/index.d.mts",
+        "default": "./javascript/index.mjs"
+      },
+      "require": {
+        "types": "./javascript/index.d.cts",
+        "default": "./javascript/index.cjs"
+      },
       "default": "./javascript/index.cjs"
     },
-    "./web": "./python/src/pblossom/web/board.js",
-    "./web.css": "./python/src/pblossom/web/board.css",
-    "./page": "./examples/page.cjs"
+    "./web": {
+      "import": {
+        "types": "./javascript/types/web.d.mts",
+        "default": "./python/src/pblossom/web/board.js"
+      },
+      "types": "./javascript/types/web.d.ts",
+      "default": "./python/src/pblossom/web/board.js"
+    },
+    "./web.css": {
+      "types": "./javascript/types/web.css.d.ts",
+      "default": "./python/src/pblossom/web/board.css"
+    },
+    "./page": {
+      "types": "./javascript/types/page.d.ts",
+      "default": "./examples/page.cjs"
+    }
   },
   "engines": {
     "node": ">=18"
@@ -27,6 +46,9 @@
     "STANDARD.md",
     "javascript/index.cjs",
     "javascript/index.mjs",
+    "javascript/index.d.cts",
+    "javascript/index.d.mts",
+    "javascript/types",
     "javascript/package.json",
     "javascript/src",
     "docs",
@@ -41,5 +63,9 @@
   "description": "Offline Chinese calendar, Zi Wei Dou Shu, Qimen, BaZi, Liu Yao, Meihua, Da Liu Ren and Xiao Liu Ren charts with interactive HTML, text and JSON.",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "types": "./javascript/index.d.cts"
 }

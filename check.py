@@ -48,6 +48,43 @@ def run(*args, cwd=ROOT):
     subprocess.run(args, cwd=cwd, env=env, check=True)
 
 
+def check_types(consumer=None):
+    compiler = ROOT / "node_modules/typescript/bin/tsc"
+    if not compiler.is_file():
+        raise RuntimeError("TypeScript is required for development checks. Run npm ci --ignore-scripts first.")
+    tests = ROOT / "test-types"
+    flags = ["node", compiler, "--strict", "--exactOptionalPropertyTypes",
+             "--noUncheckedIndexedAccess", "--noUncheckedSideEffectImports"]
+    files = ["regression.mts", "common.cts", "library.mts"]
+    if consumer:
+        tests = shutil.copytree(tests, consumer / "test-types")
+        run("node", "samples.cjs", cwd=tests)
+        files.extend(["samples.mts", "--declaration"])
+    else:
+        files.append("--noEmit")
+    run(*flags, "--module", "nodenext", "--lib", "es2022", *files, cwd=tests)
+    run(*flags, "--module", "esnext", "--moduleResolution", "bundler", "--noEmit",
+        "browser.mts", cwd=tests)
+    if consumer:
+        run(*flags, "--module", "nodenext", "--lib", "es2022", "--noEmit", "library.d.mts", cwd=tests)
+        run("node", "regression.mjs", cwd=tests)
+        run("node", "common.cjs", cwd=tests)
+    print("TypeScript: Node ESM, CommonJS and bundler passed", flush=True)
+
+
+def check_type_files(directory):
+    # A missing ESM declaration may still type-check via the CommonJS fallback.
+    def check_targets(conditions):
+        for name, target in conditions.items():
+            if isinstance(target, dict):
+                check_targets(target)
+            elif name == "types" and not (directory / target).is_file():
+                raise ValueError(f"Missing declared types: {target}")
+
+    meta = read_json(directory / "package.json")
+    check_targets({"types": meta["types"], "exports": meta["exports"]})
+
+
 def check_packages(versions):
     # Run a fresh copy of the same checker with only the installed packages.
     # Do not import the checkout or use an existing node_modules or site-packages.
@@ -65,10 +102,14 @@ def check_packages(versions):
         target = dest / "python/src"
         run("uv", "pip", "install", "--offline", "--no-index", "--python", sys.executable,
             "--target", target, wheel, cwd=dest)
-        js = read_json(dest / "node_modules/@pblossom/engine/package.json")
+        package = dest / "node_modules/@pblossom/engine"
+        check_type_files(package)
+        check_type_files(package / "javascript")
+        js = read_json(package / "package.json")
         py, = distributions(path=[str(target)])
         if (js["version"], py.version) != versions or py.name != "pbengine":
             raise ValueError("Installed package metadata differs from the checkout")
+        check_types(dest)
         shutil.copyfile(ROOT / "check_parity.py", dest / "check_parity.py")
         run(sys.executable, "-I", "-S", "check_parity.py", cwd=dest)
 
@@ -79,6 +120,7 @@ def main():
     args = parser.parse_args()
     versions = check_versions()
     print("PBEngine", *versions, flush=True)
+    check_types()
     tests = sorted((ROOT / "javascript/test").rglob("*.test.cjs"))
     if not tests:
         raise ValueError("No JavaScript tests")

@@ -1,6 +1,6 @@
 # PBEngine
 
-用 JavaScript 或 Python 在本地查历法、排七种中国传统盘。一次计算可以得到**交互网页、中文排盘报告和给 AI 的 JSON 数据**。运行时不需要联网、安装第三方库或提供密钥。
+用 JavaScript、TypeScript 或 Python 在本地查历法、排七种中国传统盘。一次计算可以得到**交互网页、中文排盘报告和给 AI 的 JSON 数据**。运行时不需要联网、安装第三方库或提供密钥。
 
 [直接试排](#直接试排) · [在代码里用](#在代码里用) · [给 AI 的字段](docs/output.md) · [Python](python/) · [MIT 许可证](LICENSE)
 
@@ -36,7 +36,7 @@ npm run viewer
 
 ## 在代码里用
 
-两段代码用同一个北京时间。命宫在午，命宫主星为紫微。`chart` 是完整结果，`output` 从这张盘直接生成各类输出。
+下面的示例用同一个北京时间。命宫在午，命宫主星为紫微。`chart` 是完整结果，`output` 从这张盘直接生成各类输出。
 
 ### JavaScript
 
@@ -51,6 +51,24 @@ const page = require('@pblossom/engine/page').html(chart)
 require('node:fs').writeFileSync('ziwei.html', page)
 const data = output.forAI(chart)
 ```
+
+### TypeScript
+
+从 0.3.0-dev.4 开始，类型声明随 JavaScript 包提供，无需另装类型包。用上面的本地安装方式，Node 项目选 `NodeNext`，前端打包项目可用 `bundler` 解析模块。建议开启 `strict`。
+
+```ts
+import { ziwei, output } from '@pblossom/engine'
+import web from '@pblossom/engine/web'
+
+const chart = ziwei.cast('2000-08-16T04:00:00+08:00', { gender: 'female' })
+const data = output.forAI(chart)
+const home = web.focus(data, data.lifePalace)
+console.log(home.target.majorStars, home.opposite.name)
+```
+
+输入 `web.focus(data,` 时，紫微提示地支，奇门提示 1 至 9 的宫数。处理多种盘时，用 `Chart` 表示原盘、`ChartData` 表示 AI 数据，先看 `data.method` 再取该门的字段。CommonJS 项目可用 `import engine = require('@pblossom/engine')`。
+
+大六壬用 `{ sheHai: 'tanyuan' }`。直接传入 Python 的 `she_hai` 会在类型检查时报错。类型提示不能核验运行时收到的任意 JSON，也不能替你判断日期和报数是否合法。纯 JavaScript 的旧行为保持不变。
 
 ### Python
 
@@ -96,6 +114,7 @@ data = output.for_ai(chart)
 维护者请先看[开发与验收规范](STANDARD.md)。在源码仓库根目录用 Node.js、npm、Python 与 uv 运行。跨语言检查比较七门的文字盘、网页中的数据和 AI 数据，以及除梅花外六门的完整字段。梅花原接口保留各自的展示字段。分门测试与[固定例盘](fixtures/)另外核对规则。
 
 ```sh
+npm ci --ignore-scripts
 npm run check
 npm run check -- --packages
 ```

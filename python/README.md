@@ -36,6 +36,8 @@ with open("ziwei.html", "x", encoding="utf-8") as page:
 
 ## 读取盘面
 
+如果拿到的是排盘条件，使用 `from pbengine import replay` 后调用 `replay(record)`。也支持[从 PBCode 读码复算](https://github.com/PBlossom-Labs/pbengine/blob/main/docs/replay.md)。
+
 接着使用上面的 `chart`。下面的代码取出命宫的主星，再列出三方四正中的另外三宫。
 
 ```python

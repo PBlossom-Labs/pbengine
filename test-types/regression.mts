@@ -1,5 +1,5 @@
-import engine, { bazi, calendar, liuren, liuyao, meihua, output, qimen, xiaoliuren, ziwei } from '@pblossom/engine'
-import type { Branch, Chart, ChartData, LiurenOptions, XiaoliurenChart } from '@pblossom/engine'
+import engine, { bazi, calendar, liuren, liuyao, meihua, output, qimen, replay, xiaoliuren, ziwei } from '@pblossom/engine'
+import type { Branch, Chart, ChartData, LiurenOptions, ReplayRecord, XiaoliurenChart } from '@pblossom/engine'
 import web from '@pblossom/engine/web'
 import { html, compose, layout, css, js } from '@pblossom/engine/page'
 
@@ -76,4 +76,28 @@ function mixedOptions() {
   const copied = { longitude: 120, she_hai: 'tanyuan' }
   // @ts-expect-error a shared field must not hide a Python option on a variable
   liuren.cast(at, copied)
+}
+
+const replayed = output.forAI(replay({ method: 'liuren', at, overrides: { nobleMode: null }, sheHai: 'tanyuan' }))
+if (replayed.threeTransmissions.map(t => t.branch).join('') !== '子未寅') throw Error('replay')
+const emptyLuck: null = engine.replay({ method: 'bazi', at }).luck
+const first: number = replay({ method: 'xiaoliuren', at, numbers }).nums[0]
+if (emptyLuck !== null || first !== 1) throw Error('replay variants')
+
+function checkReplay(record: ReplayRecord) {
+  const chart: Chart = replay(record)
+  // @ts-expect-error missing gender
+  replay({ method: 'ziwei', at })
+  // @ts-expect-error time must be a string
+  replay({ method: 'qimen', at: new Date(at) })
+  // @ts-expect-error wrong rule location
+  replay({ method: 'liuren', at, overrides: { sheHai: 'tanyuan' } })
+  // @ts-expect-error unknown rule
+  replay({ method: 'bazi', at, dayBoundary: 'unknown' })
+  // @ts-expect-error no extra fields
+  replay({ method: 'qimen', at, gender: 'male' })
+  // @ts-expect-error missing numbers
+  replay({ method: 'meihua', at })
+  // @ts-expect-error invalid line
+  replay({ method: 'liuyao', at, lines: [6, 7, 8, 9, 7, 5] })
 }

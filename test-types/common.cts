@@ -13,3 +13,7 @@ function checkTypes() {
   // @ts-expect-error cannot pass a branch to a numeric palace
   web.focus(engine.output.forAI(engine.qimen.cast(at)), '午')
 }
+
+const record: engine.ReplayRecord = { method: 'ziwei', at, gender: 'female' }
+const replayed: engine.ZiweiChart = engine.replay(record)
+if (replayed.lifePalace !== chart.lifePalace) throw Error('CommonJS replay')

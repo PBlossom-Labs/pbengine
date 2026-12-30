@@ -116,6 +116,8 @@ PBEngine 是供应用调用的中国传统术数计算库。**即使没有浏览
 
 ## 版本和旧盘
 
+[复算入口](docs/replay.md)只接收普通对象或字典。新增取法应先核对 PBCode 两端能否保留它，用相同条件、不同取法的例子检查。原码、附注与结果各自留存，旧程序不认识的取法不得静默换成默认值。PBCode 和 PBEngine 仍可单独安装。
+
 | 什么发生变化 | 维护动作 |
 |---|---|
 | 安装包 | 同步根目录、`javascript/package.json` 和 `python/pyproject.toml`。正式版 `X.Y.Z`，开发版 JS `X.Y.Z-dev.N` 对应 Python `X.Y.Z.devN`，候选版 `X.Y.Z-rc.N` 对应 `X.Y.ZrcN`。已发布制品不原地替换 |

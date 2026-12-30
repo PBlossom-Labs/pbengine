@@ -55,12 +55,18 @@ function castXiaoliuren(at, { numbers = null, question = '' } = {}) {
   return small.performXiaoliuren({ ...clockFields(toBeijingWall(at)), nums: numbers, question })
 }
 
-module.exports = {
-  algorithmVersion,
-  calendar: { at: at => calendarUtils.getCalendarInfo(toBeijingWall(at)) },
+const charts = {
   meihua: { cast: castMeihua },
   liuren: { cast: castLiuren },
   xiaoliuren: { cast: castXiaoliuren },
   bazi, ziwei, qimen, liuyao,
+}
+const { replay } = require('./src/replay.js')
+
+module.exports = {
+  algorithmVersion,
+  calendar: { at: at => calendarUtils.getCalendarInfo(toBeijingWall(at)) },
+  ...charts,
+  replay: record => replay(record, charts),
   output: require('./src/output.js'),
 }

@@ -95,6 +95,8 @@ Call `calendar.at` for the lunar date, stems and branches, and neighboring solar
 
 ## Reproducing results
 
+Pass inputs from your database to `replay(record)`, or use `replay(unpack(code))` with PBCode. [Replay a record in JavaScript or Python](docs/replay.md).
+
 At noon on February 10, 2026 in Beijing, Zi Wei Dou Shu gives the year **乙巳** while BaZi gives **丙午**. The Start of Spring has passed, so BaZi has advanced to the new year. Zi Wei Dou Shu waits until Lunar New Year.
 
 Keep the original inputs, package version and calculation version. Compare `rules` in the exports before comparing chart values. PBEngine calculates placements and leaves interpretation to the reader. Check birth details and notes before sharing a chart.

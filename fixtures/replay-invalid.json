@@ -1,0 +1,31 @@
+{
+  "at": [
+    0, null, "", "2026-01-01", "2026-01-01T12:00Z", "2026-01-01 12:00:00Z",
+    "2026-01-01T12:00:00", "2026-01-01T12:00:00.000Z", "2026-01-01T12:00:00+0800",
+    "2026-01-01T12:00:00-00:00", "2026-01-01T12:00:00+18:01", "2026-01-01T12:00:00-19:00",
+    "2026-01-01T12:00:00+00:60", "2026-01-01T12:00:00Z\n", "2026-02-29T00:00:00Z",
+    "2026-01-01T24:00:00Z", "2026-01-01T12:00:60Z", "0000-01-01T12:00:00Z",
+    "1899-12-31T15:59:59Z", "2100-12-31T15:00:00Z"
+  ],
+  "conditions": [
+    {}, {"method":"constructor"}, {"method":"__proto__"}, {"method":["qimen"]},
+    {"method":"meihua"}, {"method":"meihua","numbers":[1,2,3],"question":"demo"},
+    {"method":"meihua","numbers":[0,2,3]}, {"method":"meihua","numbers":[true,2,3]},
+    {"method":"meihua","numbers":[1,2,9007199254740992]}, {"method":"meihua","numbers":[1.5,2,3]},
+    {"method":"xiaoliuren","numbers":null}, {"method":"xiaoliuren","numbers":[]},
+    {"method":"xiaoliuren","numbers":[1,2,"3"]}, {"method":"xiaoliuren","numbers":[1,2,false]},
+    {"method":"liuren","longitude":null}, {"method":"liuren","longitude":120.001},
+    {"method":"liuren","longitude":-180.01}, {"method":"liuren","longitude":true},
+    {"method":"liuren","longitude":"120"}, {"method":"liuren","sheHai":null},
+    {"method":"liuren","sheHai":"custom"}, {"method":"liuren","she_hai":"tanyuan"},
+    {"method":"liuren","monthGeneral":"子"}, {"method":"liuren","overrides":null},
+    {"method":"liuren","overrides":[]}, {"method":"liuren","overrides":{"monthGeneral":"甲"}},
+    {"method":"liuren","overrides":{"hourBranch":""}}, {"method":"liuren","overrides":{"sheHai":"pb"}},
+    {"method":"liuren","overrides":{"nobleMode":"auto"}}, {"method":"liuren","overrides":{"question":"demo"}},
+    {"method":"bazi","gender":null}, {"method":"bazi","dayBoundary":null},
+    {"method":"bazi","dayBoundary":"unknown"}, {"method":"bazi","gender":"unknown"},
+    {"method":"ziwei"}, {"method":"ziwei","gender":null}, {"method":"ziwei","gender":"female","dayBoundary":"23:00"},
+    {"method":"qimen","gender":"male"}, {"method":"qimen","note":""}, {"method":"qimen","rules":{}},
+    {"method":"liuyao"}, {"method":"liuyao","lines":[6,7,8,9,7,10]}, {"method":"liuyao","lines":[6,7,8,9,7]}
+  ]
+}

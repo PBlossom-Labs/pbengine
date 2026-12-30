@@ -19,10 +19,12 @@
     "node": ">=18"
   },
   "scripts": {
+    "check": "uv run --offline --python \">=3.11\" python check.py",
     "test": "node --test",
     "viewer": "node examples/build-viewer.cjs"
   },
   "files": [
+    "STANDARD.md",
     "javascript/index.cjs",
     "javascript/index.mjs",
     "javascript/package.json",

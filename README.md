@@ -93,12 +93,11 @@ data = output.for_ai(chart)
 
 ## 验证
 
-在仓库根目录用 Node.js、Python 与 uv 运行。跨语言检查比较七门的文字盘、网页中的数据和 AI 数据，以及除梅花外六门的完整字段。梅花原接口保留各自的展示字段。各门的[固定例盘](fixtures/)另外核对规则。
+维护者请先看[开发与验收规范](STANDARD.md)。在源码仓库根目录用 Node.js、npm、Python 与 uv 运行。跨语言检查比较七门的文字盘、网页中的数据和 AI 数据，以及除梅花外六门的完整字段。梅花原接口保留各自的展示字段。分门测试与[固定例盘](fixtures/)另外核对规则。
 
 ```sh
-npm test
-PYTHONPATH=python/src uv run python -m unittest discover -s python/tests
-uv run python check_parity.py
+npm run check
+npm run check -- --packages
 ```
 
-可选的界面回归需另备 `playwright-core` 和浏览器，仅开发时使用。先生成离线页，再运行 `node examples/check-viewer.cjs chromium` 或 `node examples/check-viewer.cjs webkit`。可用 `PB_BROWSER_PATH` 指定已有的浏览器可执行文件。
+第二条包含第一条，并在临时目录离线构建和安装两个包后复测，需要已有的 Python 构建缓存。修改网页与导出时还需另备 `playwright-core` 和浏览器，仅开发时使用。先生成离线页，再运行 `node examples/check-viewer.cjs chromium` 和 `node examples/check-viewer.cjs webkit`。可用 `PB_BROWSER_PATH` 指定已有的浏览器可执行文件。

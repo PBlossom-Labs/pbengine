@@ -80,6 +80,25 @@ const SOLAR_TERM_ITEMS = SOLAR_TERM_DATA.map((row) => {
   }
 })
 
+const JIE_ITEMS = SOLAR_TERM_ITEMS.filter(item => JIE_NAMES.includes(item.name))
+const LICHUN_BY_YEAR = new Map(JIE_ITEMS.filter(item => item.name === '立春')
+  .map(item => [Number(item.timeText.slice(0, 4)), item.time]))
+
+// A term starts on the recorded minute, including its first millisecond.
+function neighbors(items, wall) {
+  let low = 0, high = items.length
+  while (low < high) {
+    const mid = (low + high) >>> 1
+    if (items[mid].time <= wall) low = mid + 1
+    else high = mid
+  }
+  return { prev: items[low - 1], next: items[low] }
+}
+
+function getJiePair(wall) {
+  return neighbors(JIE_ITEMS, wall)
+}
+
 // 内部一律用“钟面时间”计算：把年月日时分秒按 UTC 编成毫秒数（下称 wall），不经过设备时区。
 // 用户输入的就是北京时间的钟面读数，按本地 Date 算会让设备时区的夏令时混进来：
 // 中国 1986–1991 年夏天（以及 1940 年代、1919 年）、设备在有夏令时的地区时，日柱和农历日期会差一天。
@@ -210,16 +229,7 @@ function findSolarTermTime(aroundWall, targetLongitude, direction) {
 
 function getZhongqiInfo(date) {
   const baseTime = Math.floor(toWall(date) / 60000) * 60000
-  let prev = null
-  let next = null
-  for (let i = 0; i < ZHONGQI_ITEMS.length; i++) {
-    const item = ZHONGQI_ITEMS[i]
-    if (item.time <= baseTime) prev = item
-    if (item.time > baseTime) {
-      next = item
-      break
-    }
-  }
+  const { prev, next } = neighbors(ZHONGQI_ITEMS, baseTime)
   if (prev && next) {
     return {
       prevName: prev.name,
@@ -251,16 +261,7 @@ function getZhongqiInfo(date) {
 
 function getSolarTermInfo(date) {
   const baseTime = Math.floor(toWall(date) / 60000) * 60000
-  let prev = null
-  let next = null
-  for (let i = 0; i < SOLAR_TERM_ITEMS.length; i++) {
-    const item = SOLAR_TERM_ITEMS[i]
-    if (item.time <= baseTime) prev = item
-    if (item.time > baseTime) {
-      next = item
-      break
-    }
-  }
+  const { prev, next } = neighbors(SOLAR_TERM_ITEMS, baseTime)
   if (prev && next) {
     return {
       prevName: prev.name,
@@ -296,26 +297,14 @@ function getSolarTermInfo(date) {
 
 function getGanzhiYearByLichun(wall) {
   const year = wallParts(wall).y
-  const lichun = SOLAR_TERM_ITEMS.find((item) => item.name === '立春' && item.timeText.indexOf(`${year}-`) === 0)
-  const effectiveYear = lichun && wall < lichun.time ? year - 1 : year
+  const lichun = LICHUN_BY_YEAR.get(year)
+  const effectiveYear = wall < lichun ? year - 1 : year
   const offset = ((effectiveYear - 1984) % 60 + 60) % 60
   return `${GAN_LIST[offset % 10]}${ZHI_LIST[offset % 12]}`
 }
 
-function getCurrentJie(wall) {
-  const baseTime = wall
-  let prev = null
-  for (let i = 0; i < SOLAR_TERM_ITEMS.length; i++) {
-    const item = SOLAR_TERM_ITEMS[i]
-    if (item.time > baseTime) break
-    if (JIE_NAMES.indexOf(item.name) >= 0) prev = item
-  }
-  if (prev) return prev
-  return null
-}
-
 function getGanzhiMonthByJie(wall, yearGz, fallbackMonthGz) {
-  const jie = getCurrentJie(wall)
+  const { prev: jie } = getJiePair(wall)
   if (!jie) return fallbackMonthGz
   const branch = MONTH_BRANCH_BY_JIE[jie.name]
   if (!branch) return fallbackMonthGz
@@ -401,9 +390,12 @@ module.exports = {
   formatDateTime,
   getZhongqiInfo,
   getSolarTermInfo,
+  getJiePair,
   getCalendarInfo,
   getHourGanZhi,
   getLunarMonthDay,
+  getDayLabel,
+  getMonthLabel,
   toWall,
   wallParts,
 }

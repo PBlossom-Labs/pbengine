@@ -1,5 +1,6 @@
 """PB 的北京时间历法，与 JavaScript 版共用农历和节气数据口径。"""
 
+import re
 from bisect import bisect_right
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -8,6 +9,11 @@ from math import floor, fmod, isfinite, radians, sin
 from typing import TypeAlias
 
 Instant: TypeAlias = datetime | str | int | float
+_HOUR_MINUTE = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
+_ISO = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ]" + _HOUR_MINUTE
+    + r"(?::[0-5][0-9](?:\.[0-9]+)?)?(?:Z|[+-](?:[01][0-9]|2[0-3]):?[0-5][0-9])"
+)
 
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 DAY_MS = 86_400_000
@@ -44,9 +50,12 @@ LUNAR_START = _epoch_ms(datetime(1900, 1, 1, tzinfo=timezone.utc))
 J2000 = _epoch_ms(datetime(2000, 1, 1, 12, tzinfo=timezone.utc))
 
 
-def as_instant_ms(value: Instant) -> int | float:
+def as_instant_ms(value: Instant) -> int:
     """把有明确时区的日期或真实 Unix 毫秒数转为真实 Unix 毫秒数。"""
     if isinstance(value, str):
+        # Some Python versions normalize 24:00 or +08:99 to a different instant.
+        if not _ISO.fullmatch(value):
+            raise ValueError("请使用有效的带时区时间，例如 2026-12-20T10:00:00+08:00")
         value = datetime.fromisoformat(value)
     if isinstance(value, datetime):
         if value.utcoffset() is None:
@@ -54,12 +63,12 @@ def as_instant_ms(value: Instant) -> int | float:
         return _epoch_ms(value)
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         raise TypeError("时间必须是带时区的 datetime、ISO 8601 字符串或 Unix 毫秒数")
-    if not isfinite(value):
+    if isinstance(value, float) and not isfinite(value):
         raise ValueError("时间必须是有限的 Unix 毫秒数")
-    return value
+    return int(value)
 
 
-def instant_to_wall(value: Instant) -> int | float:
+def instant_to_wall(value: Instant) -> int:
     """把真实时刻换成北京时间钟面值，以 UTC 毫秒数表示钟面字段。"""
     return as_instant_ms(value) + BEIJING_OFFSET_MS
 
@@ -231,6 +240,15 @@ def _year_gan_zhi(wall: int | float) -> str:
     return GAN[offset % 10] + ZHI[offset % 12]
 
 
+def _jie_pair(wall: int | float) -> tuple[tuple[str, int], tuple[str, int]]:
+    """本节起点和下个节的起点，限公开支持的钟面区间。"""
+    times, names, _ = _jie_times()
+    i = bisect_right(times, wall)
+    if not 0 < i < len(times):
+        raise ValueError("时刻超出节令表范围")
+    return (names[i - 1], times[i - 1]), (names[i], times[i])
+
+
 def _month_gan_zhi(wall: int | float, year_gan_zhi: str) -> str:
     times, names, _ = _jie_times()
     index = bisect_right(times, wall) - 1
@@ -256,7 +274,15 @@ def _day_offset(wall: int | float, *, late_zi: bool) -> int:
     return floor((wall - LUNAR_START) / DAY_MS)
 
 
+def at(instant: Instant) -> dict:
+    """与各门 cast 和 JavaScript calendar.at 一致，数字一律按 Unix 毫秒读取。"""
+    wall = instant_to_wall(instant)
+    check_supported_wall(wall)
+    return get_calendar_info(wall)
+
+
 def get_calendar_info(date: Instant) -> dict:
+    """保留历史约定。数字是北京时间钟面值，原始时间戳请使用 at。"""
     wall = to_wall(date)
     parts = wall_parts(wall)
     lunar = lunar_at(_day_offset(wall, late_zi=False))

@@ -232,8 +232,11 @@ def build_report(data):
                                for row in chart["threeTransmissions"])
     solar = ""
     if cal["trueSolarTime"]:
-        clock = cal["trueSolarTime"].split()[-1]
-        solar = f'（真太阳时 {clock}，东经{cal["longitude"]:.2f}°）'
+        clock = cal["trueSolarTime"]
+        if clock[:10] == cal["solar"][:10]:
+            clock = clock[11:]
+        side = "西经" if cal["longitude"] < 0 else "东经"
+        solar = f'（真太阳时 {clock}，{side}{abs(cal["longitude"]):.2f}°）'
 
     def mark(key):
         return "（覆写）" if chart[key + "Overridden"] else ""
@@ -336,6 +339,8 @@ def cast(at, *, longitude=None, month_general=None, hour_branch=None, noble_mode
     """按明确的瞬间排盘，返回天地盘、四课、三传与天将。"""
     wall = calendar.instant_to_wall(at)
     calendar.check_supported_wall(wall, longitude=longitude)
+    # 与 JavaScript 入口和记录中的北京时间一致。先取到整秒，再做真太阳时校正。
+    wall = wall // 1000 * 1000
     return _perform(
         wall, longitude=longitude, month_general=month_general,
         hour_branch=hour_branch, noble_mode=noble_mode, question=question,

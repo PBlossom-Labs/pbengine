@@ -1,0 +1,558 @@
+{
+  "schema": "pbengine.chart.v1",
+  "method": "ziwei",
+  "version": "1.0.0",
+  "time": "2000-08-16T04:00:00+08:00",
+  "rules": {
+    "zone": "UTC+8",
+    "year": "农历正月初一",
+    "day": "23:00",
+    "leapMonth": "初一至十五按本月，十六起按次月，日数不变",
+    "transformations": "南派，壬年左辅化科",
+    "brightness": "《紫微斗数全书》卷二庙旺表",
+    "decade": "命宫起，虚岁按局数起算，阳男阴女顺，阴男阳女逆",
+    "minorAges": "虚岁1至120，男顺女逆"
+  },
+  "gender": "female",
+  "effectiveMonth": 7,
+  "yearPillar": "庚辰",
+  "hourBranch": "寅",
+  "lifePalace": "午",
+  "bodyPalace": "戌",
+  "lifeRuler": "破军",
+  "bodyRuler": "文昌",
+  "direction": "逆行",
+  "lunar": {
+    "year": 2000,
+    "month": 7,
+    "day": 17,
+    "isLeap": false
+  },
+  "bureau": {
+    "name": "木三局",
+    "element": "木",
+    "number": 3
+  },
+  "placement": {
+    "tigerStem": "戊",
+    "lifePillar": "壬午",
+    "addedDays": 1,
+    "quotient": 6,
+    "ziweiBranch": "午",
+    "tianfuBranch": "戌"
+  },
+  "transformations": [
+    {
+      "type": "禄",
+      "star": "太阳",
+      "branch": "卯"
+    },
+    {
+      "type": "权",
+      "star": "武曲",
+      "branch": "寅"
+    },
+    {
+      "type": "科",
+      "star": "太阴",
+      "branch": "亥"
+    },
+    {
+      "type": "忌",
+      "star": "天同",
+      "branch": "丑"
+    }
+  ],
+  "palaces": [
+    {
+      "branch": "子",
+      "stem": "戊",
+      "name": "迁移",
+      "isBody": false,
+      "majorStars": [
+        "贪狼"
+      ],
+      "minorStars": [
+        "铃星"
+      ],
+      "otherStars": [
+        "八座"
+      ],
+      "growth": "养",
+      "doctor": "病符",
+      "generalCycle": "将星",
+      "yearCycle": "白虎",
+      "minorAges": [
+        11,
+        23,
+        35,
+        47,
+        59,
+        71,
+        83,
+        95,
+        107,
+        119
+      ],
+      "brightness": {
+        "贪狼": "旺",
+        "铃星": "陷"
+      },
+      "decade": {
+        "start": 63,
+        "end": 72
+      }
+    },
+    {
+      "branch": "丑",
+      "stem": "己",
+      "name": "疾厄",
+      "isBody": false,
+      "majorStars": [
+        "天同",
+        "巨门"
+      ],
+      "minorStars": [
+        "天魁",
+        "地劫"
+      ],
+      "otherStars": [
+        "天使",
+        "寡宿",
+        "破碎",
+        "天德"
+      ],
+      "growth": "胎",
+      "doctor": "喜神",
+      "generalCycle": "攀鞍",
+      "yearCycle": "天德",
+      "minorAges": [
+        10,
+        22,
+        34,
+        46,
+        58,
+        70,
+        82,
+        94,
+        106,
+        118
+      ],
+      "brightness": {
+        "天同": "不",
+        "巨门": "不"
+      },
+      "decade": {
+        "start": 53,
+        "end": 62
+      }
+    },
+    {
+      "branch": "寅",
+      "stem": "戊",
+      "name": "财帛",
+      "isBody": false,
+      "majorStars": [
+        "武曲",
+        "天相"
+      ],
+      "minorStars": [
+        "天马"
+      ],
+      "otherStars": [
+        "天寿",
+        "三台",
+        "解神",
+        "天巫",
+        "阴煞",
+        "天厨",
+        "天哭"
+      ],
+      "growth": "绝",
+      "doctor": "飞廉",
+      "generalCycle": "岁驿",
+      "yearCycle": "吊客",
+      "minorAges": [
+        9,
+        21,
+        33,
+        45,
+        57,
+        69,
+        81,
+        93,
+        105,
+        117
+      ],
+      "brightness": {
+        "武曲": "得",
+        "天相": "庙"
+      },
+      "decade": {
+        "start": 43,
+        "end": 52
+      }
+    },
+    {
+      "branch": "卯",
+      "stem": "己",
+      "name": "子女",
+      "isBody": false,
+      "majorStars": [
+        "太阳",
+        "天梁"
+      ],
+      "minorStars": [],
+      "otherStars": [
+        "天刑"
+      ],
+      "growth": "墓",
+      "doctor": "奏书",
+      "generalCycle": "息神",
+      "yearCycle": "病符",
+      "minorAges": [
+        8,
+        20,
+        32,
+        44,
+        56,
+        68,
+        80,
+        92,
+        104,
+        116
+      ],
+      "brightness": {
+        "太阳": "庙",
+        "天梁": "庙"
+      },
+      "decade": {
+        "start": 33,
+        "end": 42
+      }
+    },
+    {
+      "branch": "辰",
+      "stem": "庚",
+      "name": "夫妻",
+      "isBody": false,
+      "majorStars": [
+        "七杀"
+      ],
+      "minorStars": [
+        "右弼",
+        "火星"
+      ],
+      "otherStars": [
+        "封诰",
+        "华盖"
+      ],
+      "growth": "死",
+      "doctor": "将军",
+      "generalCycle": "华盖",
+      "yearCycle": "岁建",
+      "minorAges": [
+        7,
+        19,
+        31,
+        43,
+        55,
+        67,
+        79,
+        91,
+        103,
+        115
+      ],
+      "brightness": {
+        "七杀": "庙",
+        "火星": "陷"
+      },
+      "decade": {
+        "start": 23,
+        "end": 32
+      }
+    },
+    {
+      "branch": "巳",
+      "stem": "辛",
+      "name": "兄弟",
+      "isBody": false,
+      "majorStars": [
+        "天机"
+      ],
+      "minorStars": [],
+      "otherStars": [
+        "天空",
+        "天喜",
+        "孤辰"
+      ],
+      "growth": "病",
+      "doctor": "小耗",
+      "generalCycle": "劫煞",
+      "yearCycle": "晦气",
+      "minorAges": [
+        6,
+        18,
+        30,
+        42,
+        54,
+        66,
+        78,
+        90,
+        102,
+        114
+      ],
+      "brightness": {
+        "天机": "平"
+      },
+      "decade": {
+        "start": 13,
+        "end": 22
+      }
+    },
+    {
+      "branch": "午",
+      "stem": "壬",
+      "name": "命宫",
+      "isBody": false,
+      "majorStars": [
+        "紫微"
+      ],
+      "minorStars": [
+        "文曲"
+      ],
+      "otherStars": [
+        "天福",
+        "截路",
+        "凤阁",
+        "蜚廉",
+        "年解"
+      ],
+      "growth": "衰",
+      "doctor": "青龙",
+      "generalCycle": "灾煞",
+      "yearCycle": "丧门",
+      "minorAges": [
+        5,
+        17,
+        29,
+        41,
+        53,
+        65,
+        77,
+        89,
+        101,
+        113
+      ],
+      "brightness": {
+        "紫微": "庙",
+        "文曲": "陷"
+      },
+      "decade": {
+        "start": 3,
+        "end": 12
+      }
+    },
+    {
+      "branch": "未",
+      "stem": "癸",
+      "name": "父母",
+      "isBody": false,
+      "majorStars": [],
+      "minorStars": [
+        "天钺",
+        "陀罗"
+      ],
+      "otherStars": [
+        "天姚",
+        "空亡"
+      ],
+      "growth": "帝旺",
+      "doctor": "力士",
+      "generalCycle": "天煞",
+      "yearCycle": "贯索",
+      "minorAges": [
+        4,
+        16,
+        28,
+        40,
+        52,
+        64,
+        76,
+        88,
+        100,
+        112
+      ],
+      "brightness": {
+        "陀罗": "庙"
+      },
+      "decade": {
+        "start": 113,
+        "end": 122
+      }
+    },
+    {
+      "branch": "申",
+      "stem": "甲",
+      "name": "福德",
+      "isBody": false,
+      "majorStars": [
+        "破军"
+      ],
+      "minorStars": [
+        "文昌",
+        "禄存"
+      ],
+      "otherStars": [
+        "台辅",
+        "旬空",
+        "龙池"
+      ],
+      "growth": "临官",
+      "doctor": "博士",
+      "generalCycle": "指背",
+      "yearCycle": "官符",
+      "minorAges": [
+        3,
+        15,
+        27,
+        39,
+        51,
+        63,
+        75,
+        87,
+        99,
+        111
+      ],
+      "brightness": {
+        "破军": "得",
+        "文昌": "得",
+        "禄存": "庙"
+      },
+      "decade": {
+        "start": 103,
+        "end": 112
+      }
+    },
+    {
+      "branch": "酉",
+      "stem": "乙",
+      "name": "田宅",
+      "isBody": false,
+      "majorStars": [],
+      "minorStars": [
+        "擎羊",
+        "地空"
+      ],
+      "otherStars": [
+        "天贵",
+        "咸池",
+        "月德"
+      ],
+      "growth": "冠带",
+      "doctor": "官府",
+      "generalCycle": "咸池",
+      "yearCycle": "小耗",
+      "minorAges": [
+        2,
+        14,
+        26,
+        38,
+        50,
+        62,
+        74,
+        86,
+        98,
+        110
+      ],
+      "brightness": {
+        "擎羊": "陷"
+      },
+      "decade": {
+        "start": 93,
+        "end": 102
+      }
+    },
+    {
+      "branch": "戌",
+      "stem": "丙",
+      "name": "官禄",
+      "isBody": true,
+      "majorStars": [
+        "廉贞",
+        "天府"
+      ],
+      "minorStars": [
+        "左辅"
+      ],
+      "otherStars": [
+        "天才",
+        "天虚"
+      ],
+      "growth": "沐浴",
+      "doctor": "伏兵",
+      "generalCycle": "月煞",
+      "yearCycle": "大耗",
+      "minorAges": [
+        1,
+        13,
+        25,
+        37,
+        49,
+        61,
+        73,
+        85,
+        97,
+        109
+      ],
+      "brightness": {
+        "廉贞": "利",
+        "天府": "庙"
+      },
+      "decade": {
+        "start": 83,
+        "end": 92
+      }
+    },
+    {
+      "branch": "亥",
+      "stem": "丁",
+      "name": "交友",
+      "isBody": false,
+      "majorStars": [
+        "太阴"
+      ],
+      "minorStars": [],
+      "otherStars": [
+        "天伤",
+        "恩光",
+        "天月",
+        "天官",
+        "红鸾"
+      ],
+      "growth": "长生",
+      "doctor": "大耗",
+      "generalCycle": "亡神",
+      "yearCycle": "龙德",
+      "minorAges": [
+        12,
+        24,
+        36,
+        48,
+        60,
+        72,
+        84,
+        96,
+        108,
+        120
+      ],
+      "brightness": {
+        "太阴": "庙"
+      },
+      "decade": {
+        "start": 73,
+        "end": 82
+      }
+    }
+  ]
+}

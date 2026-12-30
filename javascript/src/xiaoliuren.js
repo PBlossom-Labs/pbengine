@@ -22,8 +22,9 @@ function hourIndexOf(h) { return h === 23 ? 0 : Math.floor((h + 1) / 2) % 12 }
 // 纯算法：农历月、日（从 1 数）、时辰序 → 三宫序号
 function castIndexes(month, day, hourIndex) {
   const m = (month - 1) % 6
-  const d = (m + day - 1) % 6
-  const t = (d + hourIndex) % 6
+  // 先取余，避免大报数与宫序相加后超过安全整数范围。
+  const d = (m + (day - 1) % 6) % 6
+  const t = (d + hourIndex % 6) % 6
   return { month: m, day: d, hour: t }
 }
 
@@ -54,6 +55,7 @@ function performXiaoliuren({ dateStr, timeStr, question = '', nums = null }) {
   const lunarText = `${lunar.isLeap ? '闰' : ''}${MONTH_LABEL[lunar.month - 1]}月${DAY_LABEL(lunar.day)} ${ZHI[hourIndex]}时`
   const pad = (n) => String(n).padStart(2, '0')
   const solar = `${y}-${pad(mo)}-${pad(d)} ${pad(h || 0)}:${pad(mi || 0)}`
+  const timestamp = solar + ':' + pad(s || 0)
   const labels = n ? n.map(String) : [`${lunar.isLeap ? '闰' : ''}${MONTH_LABEL[lunar.month - 1]}月`, DAY_LABEL(lunar.day), `${ZHI[hourIndex]}时`]
   const steps = [
     { key: 'month', label: labels[0], palace: PALACES[idx.month].name },
@@ -64,7 +66,7 @@ function performXiaoliuren({ dateStr, timeStr, question = '', nums = null }) {
   const castText = n ? `报数 ${n.join(' · ')}` : `农历 ${lunarText}`
   const reportText = [
     '【小六壬】',
-    `时间：${solar}（农历${lunarText}）`,
+    `时间：${timestamp}（农历${lunarText}）`,
     question ? `备注：${question}` : '',
     `起课：${n ? `报数 ${n.join(' ')}，` : ''}${steps.map((x) => `${x.label}${n ? ' ' : ''}${x.palace}`).join(' → ')}`,
     `落宫：${palace.name} ${palace.element} ${palace.god}`,
@@ -73,6 +75,7 @@ function performXiaoliuren({ dateStr, timeStr, question = '', nums = null }) {
   return {
     question,
     solar,
+    timestamp,
     lunar: lunarText,
     by: n ? 'num' : 'time',
     nums: n,

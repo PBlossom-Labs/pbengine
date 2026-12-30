@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PBEngine · 本地排盘</title>
+<!-- LICENSE -->
+<style>
+:root{color-scheme:light;--paper:#faf8f2;--ink:#282620;--accent:#ad4025;--soft:#696358;--line:#d9d4c8;--tint:#da775616;--serif:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#201f1c;--ink:#f3f0e9;--accent:#ef9a78;--soft:#beb9ae;--line:#4d4a42;--tint:#ef9a7818}}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--paper);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;max-width:1460px;padding:0 clamp(22px,4vw,64px);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,input,select{font:inherit;margin:0;color:inherit;background:transparent;border:0;min-width:0;min-height:44px;padding:0;line-height:1.4;font-variant-numeric:tabular-nums}
+button{cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:44px;transition:color .16s}
+button:focus-visible,input:focus-visible,select:focus-visible,pre:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:root[data-pointer] button:focus:not(:focus-visible){outline:none}
+button:hover{color:var(--accent)}
+header,.bar,.row,.choices,.views,.exports,nav{display:flex;align-items:center}
+header,.bar,.row{justify-content:space-between;gap:12px}
+header{padding:24px 0 18px;border-bottom:1px solid var(--line)}
+.wordmark{white-space:nowrap;font:38px/1.2 Georgia,serif;letter-spacing:-.04em;margin:0}
+.wordmark span{color:#da7756}
+nav{gap:clamp(16px,2.6vw,44px);font-size:16px}
+nav button,.views button{color:var(--soft)}
+nav [aria-pressed=true],.views [aria-pressed=true]{color:var(--ink)}
+nav [aria-pressed=true]:after,.views [aria-pressed=true]:after{content:"";position:absolute;bottom:1px;background:var(--accent);height:2px;width:20px;border-radius:1px}
+main{display:grid;grid-template-columns:minmax(246px,25%) minmax(0,1fr);gap:clamp(18px,4.8vw,70px);padding:24px 0 40px;align-items:start}
+#settings,#details,#result{min-width:0}
+#settings{grid-area:settings}
+#details{grid-area:details}
+#result{grid-area:result}
+main{grid-template-areas:"settings result" "details result";grid-template-rows:auto 1fr;row-gap:14px}
+.row h2{font-weight:500;margin:0;font-size:18px}
+.actions,.minor,.row button,#hint,footer,#status,.caption{font-size:14px;color:var(--soft)}
+.row button{color:var(--accent)}
+.fields{display:grid;grid-template-columns:1.22fr 1fr;gap:10px}
+input,select{border-bottom:1px solid var(--line);border-radius:0;width:100%;height:48px;padding:2px 0;background:transparent}
+input[type=time],input[type=date]{font-size:15px}
+.choices{margin-top:18px;gap:4px;padding:3px;border:1px solid var(--line);border-radius:28px}
+.choices button{border-radius:25px;flex:1;color:var(--soft);font-size:15px;transition:none}
+.choices [aria-pressed=true]{color:var(--paper);background:var(--ink)}
+#values{gap:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#values input{text-align:center;min-width:0}
+#yao{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#yao label{font-size:13px;color:var(--soft)}
+#yao select{font-size:16px;color:var(--ink);min-height:44px}
+fieldset{min-width:0;margin:18px 0 0;border:0;padding:0}
+legend{color:var(--soft);font-size:14px;padding:0 0 4px}
+#details{padding:18px 0}
+#details h2{font:30px/1.4 var(--serif);margin:0;color:var(--ink);display:flex;align-items:center;gap:12px}
+#details h2 small{font:16px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--accent)}
+dl{margin:16px 0 10px;display:grid;gap:10px 11px;grid-template-columns:auto minmax(0,1fr);line-height:1.75;font-size:15px}
+dt{color:var(--soft)}
+dd{margin:0;overflow-wrap:anywhere}
+#details p{margin:14px 0 0;font-size:14px;color:var(--soft);line-height:1.8}
+.bar{margin:0 3.333%;flex-wrap:wrap}
+.views,.exports{gap:20px}
+.exports{font-size:14px}
+.exports button{color:var(--accent)}
+#picture{position:relative;margin:0;min-width:0;overflow:auto}
+#board{position:relative}
+#board svg{width:100%;height:auto;display:block}
+#board.is-large{width:1100px;min-width:100%}
+#board .pick{position:absolute;min-height:0;transition:background-color .17s}
+.pick:hover,.pick[aria-pressed=true]{background-color:var(--tint)}
+.pick[aria-pressed=true]:after{content:"";position:absolute;bottom:0;background:var(--accent);height:2px;width:22px;border-radius:1px}
+#board .pick:focus-visible{outline-offset:-4px}
+#enlarge,.mini{display:none}
+#enlarge[aria-pressed=true]{display:inline-flex}
+pre,#transfer{margin:22px 3.333% 0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:94%}
+pre{font-family:inherit;line-height:1.95}
+pre.data,#transfer{font:14px/1.72 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:70vh;overflow:auto;tab-size:2}
+#transfer{width:93.33%;height:20rem;background:transparent;color:inherit;border:1px solid var(--line)}
+#hint{margin:0 3.333%;text-align:center}
+#status{margin:4px 0 0}
+#status:empty{display:none}
+#error{color:var(--accent);margin:16px 0}
+footer{padding:20px 0 32px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
+#empty{text-align:center;color:var(--soft);padding:70px 20px}
+@media(prefers-color-scheme:dark){
+  #board svg rect{fill:var(--paper)}
+  #board svg [fill="#282620"]{fill:var(--ink)}
+  #board svg [fill="#696358"]{fill:var(--soft)}
+  #board svg [fill="#ad4025"]{fill:var(--accent)}
+  #board svg [stroke="#282620"]{stroke:var(--ink)}
+  #board svg [stroke="#ad4025"]{stroke:var(--accent)}
+  #board svg [stroke="#d9d4c8"]{stroke:var(--line)}
+}
+@media(max-width:1100px){
+  #enlarge{display:inline-flex}
+  .views,.exports{gap:16px}
+  input[type=time],input[type=date]{font-size:14px}
+  main{column-gap:16px}
+  nav{gap:22px}
+}
+@media(max-width:920px){
+  header{padding:18px 0 10px;align-items:flex-start;flex-direction:column;gap:8px}
+  .wordmark{font-size:34px}
+  nav{gap:0;justify-content:space-between;width:100%}
+  main{display:flex;flex-direction:column;gap:12px;padding:16px 0 24px}
+  #settings,#details,#result{width:100%}
+  #settings{max-width:560px;margin:auto}
+  .fields{grid-template-columns:1.1fr 1fr}
+  input[type=time],input[type=date]{font-size:16px}
+  .choices{margin-top:12px}
+  .bar{margin:0}
+  #details{order:3;max-width:560px;margin:auto;padding-top:12px}
+  #picture{margin:0 -3.5%}
+  .views,.exports{font-size:15px}
+  .exports{font-size:14px}
+  #details h2{font-size:26px}
+  pre{font-size:16px;margin:10px 0;max-width:none}
+  .row h2{font-size:17px}
+  #hint{font-size:13px;margin:6px 0 0}
+  dl{font-size:16px;gap:8px 20px}
+}
+@media(max-width:620px){
+  nav{flex-wrap:wrap;justify-content:center;font-size:15px}
+  nav button{flex:0 0 25%}
+  header{gap:6px}
+  .bar{gap:5px}
+  .views,.exports{gap:7px}
+  .exports{font-size:13px}
+}
+@media(max-width:680px){
+  #picture{margin:8px 0}
+  #board:not(.is-large){display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+  #board:not(.is-large)>svg{display:none}
+  #board:not(.is-large) .mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 1px;text-align:center;color:var(--ink);font-size:clamp(13px,3.75vw,17px);line-height:1.35;white-space:normal;min-width:0}
+  #board:not(.is-large)>.mini,#board:not(.is-large)>.pick{background:var(--paper)}
+  #board:not(.is-large)>.pick{position:relative;inset:auto!important;width:auto!important;height:auto!important}
+  #board:not(.is-large)>.pick[aria-pressed=true]{background:linear-gradient(var(--tint),var(--tint)),var(--paper)}
+  .mini small{color:var(--soft);font-size:clamp(12px,3.2vw,15px);overflow-wrap:anywhere}
+  .mini .stems{display:flex;justify-content:center;gap:3px 9px;flex-wrap:wrap}
+  .stems span{white-space:nowrap}
+  .mini strong{font:1.08em/1.35 var(--serif)}
+  .mini .accent{color:var(--accent)}
+  .mini.core{grid-area:2/2/4/4}
+  .mini.core strong{font-size:1.32em}
+  .mini .hex{display:grid;gap:6px;width:65%;margin:6px auto}
+  .mini .hex i{display:block;background:currentColor;height:4px;border-radius:2px}
+  .mini .hex .yin{background:linear-gradient(to right,currentColor 39%,transparent 39% 61%,currentColor 61%)}
+  #board:not(.is-large)>.mini.line{padding:9px 1px;gap:2px}
+  .mini.line strong{font-size:1em}
+  #board:not(.is-large)>.mini.line small{font-size:12px}
+}
+@media(max-width:380px){
+  body{padding:0 16px}
+  .views,.exports{gap:3px}
+  .views{font-size:14px}
+}
+@media(max-width:345px){.views,.exports{gap:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- BRAND -->
+</head>
+<body>
+<header>
+  <h1 class="wordmark"><span>PB</span>Engine</h1>
+  <nav aria-label="排盘方法">
+    <button data-method="ziwei">紫微斗数</button>
+    <button data-method="qimen">奇门遁甲</button>
+    <button data-method="bazi">八字</button>
+    <button data-method="liuyao">六爻</button>
+    <button data-method="meihua">梅花</button>
+    <button data-method="liuren">大六壬</button>
+    <button data-method="xiaoliuren">小六壬</button>
+  </nav>
+</header>
+<main>
+  <section id="settings" aria-labelledby="prompt">
+    <div class="row">
+      <h2 id="prompt">出生时间</h2>
+      <button id="reset">恢复示例</button>
+    </div>
+    <div class="fields">
+      <input type="date" id="date" min="1900-01-01" max="2100-12-31" aria-label="公历日期" required>
+      <input type="time" id="time" step="1" aria-label="北京时间" required>
+    </div>
+    <div class="row">
+      <span class="minor">北京时间 · UTC+8</span>
+      <button id="now">取此刻</button>
+    </div>
+    <div class="choices" id="gender" aria-label="排盘性别" role="group">
+      <button data-sex="male">男</button><button data-sex="female">女</button>
+      <button data-sex="" id="noLuck">仅四柱</button>
+    </div>
+    <div class="choices" id="mode" role="group" aria-label="小六壬起课方式" hidden>
+      <button data-mode="time">按时间</button><button data-mode="num">按报数</button>
+    </div>
+    <fieldset id="numbers" hidden>
+      <legend>依次填入三个正整数</legend>
+      <div id="values">
+        <input inputmode="numeric" aria-label="第一个数">
+        <input inputmode="numeric" aria-label="第二个数">
+        <input inputmode="numeric" aria-label="第三个数">
+      </div>
+    </fieldset>
+    <fieldset id="lines" hidden><legend>从初爻到上爻，按投掷顺序填写</legend><div id="yao"></div></fieldset>
+    <p id="error" role="alert" hidden></p>
+  </section>
+  <section id="result" aria-label="排盘结果">
+    <div class="bar">
+      <div class="views" role="group" aria-label="输出方式">
+        <button data-view="chart">盘图</button><button data-view="text">文字</button><button data-view="ai">AI 数据</button>
+      </div>
+      <div class="exports">
+        <button id="enlarge" aria-pressed="false">放大</button>
+        <button id="save">保存图片</button>
+        <button id="plain">SVG</button>
+      </div>
+    </div>
+    <p id="status" role="status"></p>
+    <p id="empty" hidden>请先补全排盘条件。</p>
+    <div id="picture"><div id="board"></div></div>
+    <pre id="report" tabindex="0" hidden></pre>
+    <textarea id="transfer" readonly hidden aria-label="可复制的盘面"></textarea>
+    <p id="hint"></p>
+    <noscript>请在浏览器中打开生成后的离线文件并允许本地脚本。</noscript>
+  </section>
+  <section id="details" aria-live="polite" aria-label="盘面细节"></section>
+</main>
+<footer><span>所有排盘都在本机完成，不上传、不保存输入。</span><span>1900–2100 · 北京时间 23:00 换日</span></footer>
+<!-- ENGINE -->
+<!-- VIEWER -->
+</body>
+</html>

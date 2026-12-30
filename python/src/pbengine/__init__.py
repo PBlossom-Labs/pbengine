@@ -2,9 +2,9 @@
 
 import sys
 
-from pblossom import ALGORITHM_VERSION, calendar, liuren, meihua, xiaoliuren
+from pblossom import ALGORITHM_VERSION, bazi, calendar, liuren, liuyao, meihua, output, qimen, xiaoliuren, ziwei
 
-__all__ = ["ALGORITHM_VERSION", "calendar", "liuren", "meihua", "xiaoliuren"]
+__all__ = ["ALGORITHM_VERSION", "bazi", "calendar", "liuren", "liuyao", "meihua", "output", "qimen", "xiaoliuren", "ziwei"]
 
-for _module in (calendar, liuren, meihua, xiaoliuren):
+for _module in (bazi, calendar, liuren, liuyao, meihua, output, qimen, xiaoliuren, ziwei):
     sys.modules[f"{__name__}.{_module.__name__.split('.')[-1]}"] = _module

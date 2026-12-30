@@ -400,7 +400,12 @@ function buildReport(data) {
   const plateLine = lr.heavenEarthPlate.map((x) => `${x.heaven}临${x.earth}${genOf[x.heaven] ? `（${full(genOf[x.heaven])}）` : ''}`).join('　')
   const lessonLine = lr.fourLessons.map((x) => `${x.name} ${x.subject}上${x.upper}${x.general ? full(x.general) : ''}（${x.relation}）`).join('　')
   const transLine = lr.threeTransmissions.map((x) => `${x.name.charAt(0)} ${x.display} ${x.sixRelative} ${full(x.general)}`).join('　')
-  const solar = cal.trueSolarTime ? `（真太阳时 ${String(cal.trueSolarTime).split(' ').pop()}，东经${cal.longitude.toFixed(2)}°）` : ''
+  let solar = ''
+  if (cal.trueSolarTime) {
+    const clock = cal.trueSolarTime.slice(0, 10) === cal.solar.slice(0, 10) ? cal.trueSolarTime.slice(11) : cal.trueSolarTime
+    const side = cal.longitude < 0 ? '西经' : '东经'
+    solar = `（真太阳时 ${clock}，${side}${Math.abs(cal.longitude).toFixed(2)}°）`
+  }
   const mark = (on) => (on ? '（覆写）' : '')
   return [
     '大六壬',

@@ -1,0 +1,262 @@
+{
+  "schema": "pbengine.chart.v1",
+  "method": "qimen",
+  "version": "1.0.0",
+  "time": "2026-01-01T12:00:00+08:00",
+  "rules": {
+    "zone": "UTC+8",
+    "year": "立春",
+    "month": "十二节·按分",
+    "day": "23:00",
+    "school": "时家转盘",
+    "ju": "拆补法，按交节分钟换气，按日符头定元",
+    "center": "中五寄坤二，天禽随天芮",
+    "void": "时旬",
+    "horse": "时支驿马"
+  },
+  "pillars": {
+    "year": "乙巳",
+    "month": "戊子",
+    "day": "乙亥",
+    "hour": "壬午"
+  },
+  "solarTerm": "冬至",
+  "termStart": "2025-12-21 23:03",
+  "yuan": "下元",
+  "fuTou": "甲戌",
+  "dun": "阳遁",
+  "ju": 4,
+  "xunShou": "甲戌",
+  "hiddenStem": "己",
+  "xunPalace": 5,
+  "voidBranches": [
+    "申",
+    "酉"
+  ],
+  "horse": "申",
+  "zhiFu": {
+    "name": "天禽",
+    "rawPalace": 8,
+    "palace": 8
+  },
+  "zhiShi": {
+    "name": "死门",
+    "rawPalace": 4,
+    "palace": 4
+  },
+  "pillarVoids": {
+    "year": [
+      "寅",
+      "卯"
+    ],
+    "month": [
+      "午",
+      "未"
+    ],
+    "day": [
+      "申",
+      "酉"
+    ],
+    "hour": [
+      "申",
+      "酉"
+    ]
+  },
+  "palaces": [
+    {
+      "number": 1,
+      "name": "坎",
+      "direction": "北",
+      "element": "水",
+      "branches": [
+        "子"
+      ],
+      "earthStem": "丁",
+      "earthGuest": null,
+      "heavenOrigin": 9,
+      "heavenStem": "癸",
+      "heavenGuest": null,
+      "star": "天英",
+      "starGuest": null,
+      "doorOrigin": 3,
+      "door": "伤门",
+      "deity": "九天",
+      "voidBranches": [],
+      "horse": false
+    },
+    {
+      "number": 2,
+      "name": "坤",
+      "direction": "西南",
+      "element": "土",
+      "branches": [
+        "未",
+        "申"
+      ],
+      "earthStem": "丙",
+      "earthGuest": "己",
+      "heavenOrigin": 8,
+      "heavenStem": "壬",
+      "heavenGuest": null,
+      "star": "天任",
+      "starGuest": null,
+      "doorOrigin": 6,
+      "door": "开门",
+      "deity": "白虎",
+      "voidBranches": [
+        "申"
+      ],
+      "horse": true
+    },
+    {
+      "number": 3,
+      "name": "震",
+      "direction": "东",
+      "element": "木",
+      "branches": [
+        "卯"
+      ],
+      "earthStem": "乙",
+      "earthGuest": null,
+      "heavenOrigin": 7,
+      "heavenStem": "辛",
+      "heavenGuest": null,
+      "star": "天柱",
+      "starGuest": null,
+      "doorOrigin": 9,
+      "door": "景门",
+      "deity": "螣蛇",
+      "voidBranches": [],
+      "horse": false
+    },
+    {
+      "number": 4,
+      "name": "巽",
+      "direction": "东南",
+      "element": "木",
+      "branches": [
+        "辰",
+        "巳"
+      ],
+      "earthStem": "戊",
+      "earthGuest": null,
+      "heavenOrigin": 6,
+      "heavenStem": "庚",
+      "heavenGuest": null,
+      "star": "天心",
+      "starGuest": null,
+      "doorOrigin": 2,
+      "door": "死门",
+      "deity": "太阴",
+      "voidBranches": [],
+      "horse": false
+    },
+    {
+      "number": 5,
+      "name": "中",
+      "direction": "中央",
+      "element": "土",
+      "branches": [],
+      "earthStem": "己",
+      "earthGuest": null,
+      "heavenOrigin": null,
+      "heavenStem": null,
+      "heavenGuest": null,
+      "star": null,
+      "starGuest": null,
+      "doorOrigin": null,
+      "door": null,
+      "deity": null,
+      "voidBranches": [],
+      "horse": false
+    },
+    {
+      "number": 6,
+      "name": "乾",
+      "direction": "西北",
+      "element": "金",
+      "branches": [
+        "戌",
+        "亥"
+      ],
+      "earthStem": "庚",
+      "earthGuest": null,
+      "heavenOrigin": 4,
+      "heavenStem": "戊",
+      "heavenGuest": null,
+      "star": "天辅",
+      "starGuest": null,
+      "doorOrigin": 8,
+      "door": "生门",
+      "deity": "九地",
+      "voidBranches": [],
+      "horse": false
+    },
+    {
+      "number": 7,
+      "name": "兑",
+      "direction": "西",
+      "element": "金",
+      "branches": [
+        "酉"
+      ],
+      "earthStem": "辛",
+      "earthGuest": null,
+      "heavenOrigin": 3,
+      "heavenStem": "乙",
+      "heavenGuest": null,
+      "star": "天冲",
+      "starGuest": null,
+      "doorOrigin": 1,
+      "door": "休门",
+      "deity": "玄武",
+      "voidBranches": [
+        "酉"
+      ],
+      "horse": false
+    },
+    {
+      "number": 8,
+      "name": "艮",
+      "direction": "东北",
+      "element": "土",
+      "branches": [
+        "丑",
+        "寅"
+      ],
+      "earthStem": "壬",
+      "earthGuest": null,
+      "heavenOrigin": 2,
+      "heavenStem": "丙",
+      "heavenGuest": "己",
+      "star": "天芮",
+      "starGuest": "天禽",
+      "doorOrigin": 4,
+      "door": "杜门",
+      "deity": "值符",
+      "voidBranches": [],
+      "horse": false
+    },
+    {
+      "number": 9,
+      "name": "离",
+      "direction": "南",
+      "element": "火",
+      "branches": [
+        "午"
+      ],
+      "earthStem": "癸",
+      "earthGuest": null,
+      "heavenOrigin": 1,
+      "heavenStem": "丁",
+      "heavenGuest": null,
+      "star": "天蓬",
+      "starGuest": null,
+      "doorOrigin": 7,
+      "door": "惊门",
+      "deity": "六合",
+      "voidBranches": [],
+      "horse": false
+    }
+  ]
+}

@@ -36,7 +36,7 @@ def clean_nums(numbers: Sequence[int] | None) -> list[int] | None:
             numeric = float(number)
         except (TypeError, ValueError, OverflowError):
             return None
-        if not isfinite(numeric) or not numeric.is_integer() or numeric < 1:
+        if not isfinite(numeric) or not numeric.is_integer() or not 1 <= numeric <= 2**53 - 1:
             return None
         cleaned.append(int(numeric))
     return cleaned
@@ -59,6 +59,7 @@ def _cast(
     hour_text = calendar.ZHI[hour_index] + "时"
     lunar_text = month_text + day_text + " " + hour_text
     solar = f"{parts['y']:04d}-{parts['m']:02d}-{parts['d']:02d} {parts['h']:02d}:{parts['mi']:02d}"
+    timestamp = f"{solar}:{parts['s']:02d}"
     numbers_text = [str(number) for number in numbers] if numbers else []
     labels = numbers_text or [month_text, day_text, hour_text]
 
@@ -70,7 +71,7 @@ def _cast(
     cast_prefix = "报数 " + " ".join(numbers_text) + "，" if numbers else ""
     report = [
         "【小六壬】",
-        f"时间：{solar}（农历{lunar_text}）",
+        f"时间：{timestamp}（农历{lunar_text}）",
         f"备注：{question}" if question else "",
         "起课：" + cast_prefix + report_steps,
         f"落宫：{palace['name']} {palace['element']} {palace['god']}",
@@ -79,6 +80,7 @@ def _cast(
     return {
         "question": question,
         "solar": solar,
+        "timestamp": timestamp,
         "lunar": lunar_text,
         "by": "num" if numbers else "time",
         "nums": numbers,
@@ -101,7 +103,7 @@ def perform_xiaoliuren(params: dict) -> dict:
         wall = calendar.wall_from_parts(year, month, day, hour, minute, second)
     except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError("开始时间无效") from exc
-    parts = {"y": year, "m": month, "d": day, "h": hour, "mi": minute}
+    parts = {"y": year, "m": month, "d": day, "h": hour, "mi": minute, "s": second}
     return _cast(parts, wall, clean_nums(params.get("nums")), params.get("question", ""))
 
 
@@ -110,6 +112,6 @@ def cast(at: calendar.Instant, *, numbers: Sequence[int] | None = None, question
     wall = calendar.instant_to_wall(at)
     calendar.check_supported_wall(wall)
     cleaned = clean_nums(numbers)
-    if numbers is not None and (cleaned is None or any(isinstance(n, bool) for n in numbers)):
+    if numbers is not None and (cleaned is None or any(type(n) is not int for n in numbers)):
         raise ValueError("小六壬报数需要三个正整数")
     return _cast(calendar.wall_parts(wall), wall, cleaned, question)

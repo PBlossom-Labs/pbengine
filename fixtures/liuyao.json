@@ -1,0 +1,100 @@
+{
+  "sources": {
+    "charts": "https://zh.wikisource.org/wiki/增刪卜易",
+    "palaces": "https://www.shidianguji.com/zh/book/HY1439/chapter/1m70sj37zlik4",
+    "dates": "https://www.hko.gov.hk/tc/gts/astron2024/files/2024cal08.pdf, https://www.hko.gov.hk/tc/gts/astron2026/files/2026cal03.pdf, https://www.hko.gov.hk/tc/gts/astron2026/files/2026cal10.pdf",
+    "note": "取古本例盘的卦、爻、世应与六亲。按《卜筮正宗》补干支和本卦所缺六亲，六神用《增删卜易》六神章总表。公历日期为现代演算用例，非原书占日。详见 docs/liuyao.md。"
+  },
+  "palaces": {
+    "乾": [1, 44, 33, 12, 20, 23, 35, 14],
+    "坎": [29, 60, 3, 63, 49, 55, 36, 7],
+    "艮": [52, 22, 26, 41, 38, 10, 61, 53],
+    "震": [51, 16, 40, 32, 46, 48, 28, 17],
+    "巽": [57, 9, 37, 42, 25, 21, 27, 18],
+    "离": [30, 56, 50, 64, 4, 59, 6, 13],
+    "坤": [2, 24, 19, 11, 34, 43, 5, 8],
+    "兑": [58, 47, 45, 31, 39, 15, 62, 54]
+  },
+  "cases": [
+    {
+      "chapter": "动变章第七",
+      "at": "2026-10-25T14:30:00+08:00",
+      "inputLines": [9, 7, 9, 6, 7, 6],
+      "movingLines": [1, 3, 4, 6],
+      "monthBranch": "戌",
+      "day": "壬申",
+      "xun": "甲子",
+      "voidBranches": ["戌", "亥"],
+      "spirits": ["玄武", "青龙", "朱雀", "勾陈", "螣蛇", "白虎"],
+      "original": {
+        "name": "水天需", "palace": "坤", "shi": 4, "ying": 1,
+        "lines": ["妻财甲子水", "官鬼甲寅木", "兄弟甲辰土", "子孙戊申金", "兄弟戊戌土", "妻财戊子水"]
+      },
+      "changed": {
+        "name": "天水讼", "palace": "离", "shi": 4, "ying": 1,
+        "lines": ["官鬼戊寅木", "兄弟戊辰土", "父母戊午火", "父母壬午火", "子孙壬申金", "兄弟壬戌土"]
+      },
+      "hidden": [null, "父母乙巳火", null, null, null, null]
+    },
+    {
+      "chapter": "六神章第十八",
+      "at": "2024-08-08T12:00:00+08:00",
+      "inputLines": [7, 8, 8, 6, 9, 8],
+      "movingLines": [4, 5],
+      "monthBranch": "申",
+      "day": "甲辰",
+      "xun": "甲辰",
+      "voidBranches": ["寅", "卯"],
+      "spirits": ["青龙", "朱雀", "勾陈", "螣蛇", "白虎", "玄武"],
+      "original": {
+        "name": "水雷屯", "palace": "坎", "shi": 2, "ying": 5,
+        "lines": ["兄弟庚子水", "子孙庚寅木", "官鬼庚辰土", "父母戊申金", "官鬼戊戌土", "兄弟戊子水"]
+      },
+      "changed": {
+        "name": "震为雷", "palace": "震", "shi": 6, "ying": 3,
+        "lines": ["兄弟庚子水", "子孙庚寅木", "官鬼庚辰土", "妻财庚午火", "父母庚申金", "官鬼庚戌土"]
+      },
+      "hidden": [null, null, "妻财戊午火", null, null, null]
+    },
+    {
+      "chapter": "飞伏神章第二十八",
+      "at": "2026-03-19T12:00:00+08:00",
+      "inputLines": [7, 8, 7, 8, 8, 7],
+      "movingLines": [],
+      "monthBranch": "卯",
+      "day": "壬辰",
+      "xun": "甲申",
+      "voidBranches": ["午", "未"],
+      "spirits": ["玄武", "青龙", "朱雀", "勾陈", "螣蛇", "白虎"],
+      "original": {
+        "name": "山火贲", "palace": "艮", "shi": 1, "ying": 4,
+        "lines": ["官鬼己卯木", "兄弟己丑土", "妻财己亥水", "兄弟丙戌土", "妻财丙子水", "官鬼丙寅木"]
+      },
+      "changed": {
+        "name": "山火贲", "palace": "艮", "shi": 1, "ying": 4,
+        "lines": ["官鬼己卯木", "兄弟己丑土", "妻财己亥水", "兄弟丙戌土", "妻财丙子水", "官鬼丙寅木"]
+      },
+      "hidden": [null, "父母丙午火", "子孙丙申金", null, null, null]
+    },
+    {
+      "chapter": "日辰章第十七",
+      "at": "2024-08-22T12:00:00+08:00",
+      "inputLines": [8, 6, 7, 7, 7, 7],
+      "movingLines": [2],
+      "monthBranch": "申",
+      "day": "戊午",
+      "xun": "甲寅",
+      "voidBranches": ["子", "丑"],
+      "spirits": ["勾陈", "螣蛇", "白虎", "玄武", "青龙", "朱雀"],
+      "original": {
+        "name": "天山遁", "palace": "乾", "shi": 2, "ying": 5,
+        "lines": ["父母丙辰土", "官鬼丙午火", "兄弟丙申金", "官鬼壬午火", "兄弟壬申金", "父母壬戌土"]
+      },
+      "changed": {
+        "name": "天风姤", "palace": "乾", "shi": 1, "ying": 4,
+        "lines": ["父母辛丑土", "子孙辛亥水", "兄弟辛酉金", "官鬼壬午火", "兄弟壬申金", "父母壬戌土"]
+      },
+      "hidden": ["子孙甲子水", "妻财甲寅木", null, null, null, null]
+    }
+  ]
+}
